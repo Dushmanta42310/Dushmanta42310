@@ -523,9 +523,9 @@
           <canvas id="gameCanvas" width="850" height="420"></canvas>
         </div>
         <div class="controls-hint">
-          <div class="btn-kbd">MOUSE / TOUCH : Move & Fire</div>
-          <div class="btn-kbd">ARROWS : Move</div>
+          <div class="btn-kbd">W A S D : Move</div>
           <div class="btn-kbd">SPACE : Shoot</div>
+          <div class="btn-kbd">MOUSE : Move</div>
           <div class="btn-kbd">R : Restart</div>
         </div>
       </div>
@@ -861,16 +861,18 @@
 
     const player = {
       x: canvas.width / 2 - 15,
-      y: canvas.height - 40,
+      y: canvas.height - 50,
       width: 30,
       height: 30,
-      speed: 7,
-      dx: 0
+      speed: 6
     };
 
+    const keys = new Set();
     const bullets = [];
     const bulletSpeed = 8;
     const blocks = [];
+    let lastShot = 0;
+    const shotCooldown = 140;
     const colors = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353', '#00ff66'];
 
     function initBlocks() {
@@ -916,30 +918,28 @@
       scoreEl.innerText = score;
       destroyedEl.innerText = destroyed;
       gameOver = false;
+      bullets.length = 0;
+      keys.clear();
+      player.x = canvas.width / 2 - player.width / 2;
+      player.y = canvas.height - 50;
       initBlocks();
     }
 
     window.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft' || event.key === 'a') player.dx = -player.speed;
-      if (event.key === 'ArrowRight' || event.key === 'd') player.dx = player.speed;
-      if (event.key === ' ' || event.key === 'Spacebar') {
-        event.preventDefault();
-        shoot();
-      }
-      if (event.key === 'r' || event.key === 'R') restart();
+      const key = event.key.toLowerCase();
+      if (key === ' ' || key === 'spacebar' || key.startsWith('arrow')) event.preventDefault();
+      keys.add(key);
+      if (key === 'r') restart();
     });
 
     window.addEventListener('keyup', event => {
-      if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'ArrowRight' || event.key === 'd') {
-        player.dx = 0;
-      }
+      keys.delete(event.key.toLowerCase());
     });
 
     canvas.addEventListener('pointermove', event => {
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) * (canvas.width / rect.width);
       player.x = Math.max(10, Math.min(x - player.width / 2, canvas.width - 10 - player.width));
-      shoot();
     });
 
     canvas.addEventListener('pointerdown', event => {
@@ -947,12 +947,28 @@
       shoot();
     });
 
-    function updateGame() {
+    function updateGame(timestamp) {
+      const now = timestamp || 0;
       if (gameOver) return;
 
-      player.x += player.dx;
-      if (player.x < 10) player.x = 10;
-      if (player.x + player.width > canvas.width - 10) player.x = canvas.width - 10 - player.width;
+      let mx = 0;
+      let my = 0;
+      if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
+      if (keys.has('d') || keys.has('arrowright')) mx += 1;
+      if (keys.has('w') || keys.has('arrowup')) my -= 1;
+      if (keys.has('s') || keys.has('arrowdown')) my += 1;
+      if (mx || my) {
+        const len = Math.hypot(mx, my) || 1;
+        player.x += (mx / len) * player.speed;
+        player.y += (my / len) * player.speed;
+      }
+      player.x = Math.max(10, Math.min(player.x, canvas.width - 10 - player.width));
+      player.y = Math.max(10, Math.min(player.y, canvas.height - 10 - player.height));
+
+      if (keys.has(' ') && now - lastShot > shotCooldown) {
+        shoot();
+        lastShot = now;
+      }
 
       for (let i = bullets.length - 1; i >= 0; i--) {
         bullets[i].y -= bulletSpeed;
@@ -986,6 +1002,8 @@
           }
         }
       }
+
+      if (!blocks.some(block => block.active)) initBlocks();
     }
 
     function drawPlayer() {
@@ -1023,13 +1041,13 @@
       drawPlayer();
     }
 
-    function gameLoop() {
-      updateGame();
+    function gameLoop(timestamp) {
+      updateGame(timestamp);
       drawGame();
       requestAnimationFrame(gameLoop);
     }
 
-    gameLoop();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
