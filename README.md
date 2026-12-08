@@ -19,11 +19,11 @@
 <div align="center">
 
   <a href="https://dushmanta42310.github.io/portfolio/">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/command-center.svg" width="100%" alt="Animated command center status dashboard" />
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/command-center.svg?v=20261208" width="100%" alt="Animated command center status dashboard" />
   </a>
 
   <a href="https://github.com/Dushmanta42310">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg" width="100%" alt="Animated GitHub contribution activity heatmap" />
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261208" width="100%" alt="Animated GitHub contribution activity heatmap" />
   </a>
 
   <a href="https://dushmanta42310.github.io/portfolio/">
