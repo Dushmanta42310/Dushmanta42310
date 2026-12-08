@@ -69,21 +69,27 @@
 
   <text x="40" y="94" class="mono blue" font-size="15">$ whoami</text>
   <g clip-path="url(#lineA)">
-    <text x="40" y="116" class="mono" font-size="15" fill="#c9d1d9">Dusshmanta Dev  |  @Dushmanta42310</text>
+    <text x="40" y="116" class="mono" font-size="15" fill="#c9d1d9">Dushmanta Dev  |  @Dushmanta42310</text>
   </g>
-  <rect x="42" y="104" width="8" height="16" class="accent dot"/>
+  <rect x="42" y="104" width="8" height="16" class="accent dot">
+    <animate attributeName="x" values="42;42;392;392;42" keyTimes="0;0.04;0.28;0.94;1" dur="9s" repeatCount="indefinite"/>
+  </rect>
 
   <text x="40" y="148" class="mono blue" font-size="15">$ git profile --stats</text>
   <g clip-path="url(#lineB)">
     <text x="40" y="170" class="mono" font-size="14" fill="#c9d1d9">10 PUBLIC REPOS · 3 FOLLOWERS · 3 FOLLOWING · 1 STAR</text>
   </g>
-  <rect x="42" y="158" width="8" height="16" class="accent dot"/>
+  <rect x="42" y="158" width="8" height="16" class="accent dot">
+    <animate attributeName="x" values="42;42;502;502;42" keyTimes="0;0.30;0.54;0.94;1" dur="9s" repeatCount="indefinite"/>
+  </rect>
 
   <text x="40" y="202" class="mono blue" font-size="15">$ git status --profile</text>
   <g clip-path="url(#lineC)">
     <text x="40" y="224" class="mono" font-size="14" fill="#c9d1d9">KHURDHA, ODISHA, INDIA · GITHUB SINCE 2024-10-29</text>
   </g>
-  <rect x="42" y="212" width="8" height="16" class="accent dot"/>
+  <rect x="42" y="212" width="8" height="16" class="accent dot">
+    <animate attributeName="x" values="42;42;502;502;42" keyTimes="0;0.56;0.80;0.94;1" dur="9s" repeatCount="indefinite"/>
+  </rect>
 
   <g>
     <circle cx="730" cy="150" r="88" stroke="#21262d" stroke-width="1" fill="none"/>

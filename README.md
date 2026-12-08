@@ -1,6 +1,6 @@
 <div align="center">
   <!-- Waving Header Banner -->
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,10,30,50&height=220&section=header&text=Dusshmanta%20Dev&fontSize=42&fontColor=ffffff&animation=twinkling&subtext=Data%20Analytics%20%7C%20AI/ML%20%7C%20Cloud%20Engineer%20%7C%20DBA&subtextSize=18&subtextY=75" width="100%" alt="Header Banner"/>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,10,30,50&height=220&section=header&text=Dushmanta%20Dev&fontSize=42&fontColor=ffffff&animation=twinkling&subtext=Data%20Analytics%20%7C%20AI/ML%20%7C%20Cloud%20Engineer%20%7C%20DBA&subtextSize=18&subtextY=75" width="100%" alt="Header Banner"/>
 
   <br/>
 
@@ -39,7 +39,7 @@
 
 ```bash
 dushmanta@linux-terminal:~$ whoami
-> Dusshmanta Dev | Data Analytics | AI/ML | Cloud Engineer | DBA
+> Dushmanta Dev | Data Analytics | AI/ML | Cloud Engineer | DBA
 
 dushmanta@linux-terminal:~$ git profile --stats
 > 10 public repos | 3 followers | 3 following | 1 star earned
@@ -49,7 +49,7 @@ dushmanta@linux-terminal:~$ git status --profile
 
 dushmanta@linux-terminal:~$ cat core_competencies.json
 {
-  "name": "Dusshmanta Dev",
+  "name": "Dushmanta Dev",
   "username": "Dushmanta42310",
   "roles": ["Data Analytics", "AI/ML Engineer", "Cloud Engineer", "DBA"],
   "data_analytics": ["Python", "Pandas", "NumPy", "PowerBI", "Tableau", "SQL"],
