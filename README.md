@@ -79,8 +79,8 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 
   <br/><br/>
 
-  <!-- Contribution Snake Animation -->
-  <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/output/github-contribution-grid-snake-dark.svg" width="100%" alt="GitHub Contribution Snake Game" />
+  <!-- Contribution Space Shooter Animation -->
+  <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/space-shooter.svg?v=20261208" width="100%" alt="Contribution Space Shooter - ship destroying green contribution blocks" />
 </div>
 
 ---
