@@ -438,6 +438,34 @@
 
     .game-error[hidden] { display: none; }
 
+    .game-intro {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: #00ff66;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 4;
+      text-shadow: 0 0 12px rgba(0, 255, 102, 0.6);
+    }
+
+    .view.active .game-intro {
+      animation: introFade 5.5s ease forwards;
+    }
+
+    @keyframes introFade {
+      0% { opacity: 0; }
+      12% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
     .controls-hint {
       display: flex;
       gap: 10px;
@@ -541,6 +569,7 @@
             <div>LIVE DAYS: <span id="liveDays">0</span></div>
           </div>
           <div id="gameError" class="game-error" hidden></div>
+          <div class="game-intro">W A S D &mdash; MOVE &nbsp;&middot;&nbsp; SPACE &mdash; SHOOT</div>
           <canvas id="gameCanvas" width="850" height="420"></canvas>
         </div>
         <div class="controls-hint">

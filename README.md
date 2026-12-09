@@ -79,8 +79,12 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 
   <br/><br/>
 
-  <!-- Contribution Space Shooter Animation -->
-  <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/space-shooter.svg?v=20261208" width="100%" alt="Contribution Space Shooter - ship destroying green contribution blocks" />
+  <!-- Clickable link to the PLAYABLE shooter (README images cannot run scripts) -->
+  <a href="https://dushmanta42310.github.io/Dushmanta42310/#game" title="Click to play the interactive shooter">
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/space-shooter.svg?v=20261209" width="100%" alt="Contribution Space Shooter - click to play the interactive version" />
+  </a>
+  <br/>
+  <sub>▶ <b>Click the shooter to play it live</b> — <code>W A S D</code> move · <code>SPACE</code> shoot · green boxes = your real contribution days up to today</sub>
 </div>
 
 ---
