@@ -585,7 +585,8 @@
           <div class="btn-kbd">MOUSE : Move</div>
           <div class="btn-kbd">R : Restart</div>
           <div class="btn-kbd">GREEN BOX = LIVE CONTRIBUTION DAY</div>
-          <div class="btn-kbd">TOUCH GREEN = -1 HEART &middot; SHOOT FALLING BLOCK = BONUS</div>
+          <div class="btn-kbd">TOUCH GREEN = -1 HEART</div>
+          <div class="btn-kbd">BLINKING GREEN = ABOUT TO FALL &middot; SHOOT IT FOR BONUS</div>
         </div>
       </div>
     </section>
@@ -931,8 +932,11 @@
     let frameTime = 0;
     const particles = [];
     const falling = [];
-    let lastFall = 0;
-    const fallInterval = 2200;
+    let blinkingBlock = null;
+    let blinkUntil = 0;
+    let nextFallAt = 0;
+    const blinkDuration = 3000;
+    const respawnDelay = 1800;
     updateHeartsDisplay();
 
     const player = {
@@ -985,6 +989,9 @@
       const activeCount = blocks.reduce((total, block) => total + (block.active ? 1 : 0), 0);
       const liveEl = document.getElementById('liveDays');
       if (liveEl) liveEl.textContent = activeCount;
+
+      blinkingBlock = null;
+      blinkUntil = 0;
     }
 
     buildBlocks();
@@ -1026,7 +1033,9 @@
       bullets.length = 0;
       particles.length = 0;
       falling.length = 0;
-      lastFall = 0;
+      blinkingBlock = null;
+      blinkUntil = 0;
+      nextFallAt = 0;
       updateHeartsDisplay();
       keys.clear();
       player.x = canvas.width / 2 - player.width / 2;
@@ -1061,24 +1070,47 @@
              a.y < b.y + b.height && a.y + a.height > b.y;
     }
 
-    function spawnFallingBlock(now) {
-      const level = 3 + Math.floor(Math.random() * 2);
-      const size = 20 + Math.floor(Math.random() * 6);
-      const x = 30 + Math.random() * (canvas.width - 60 - size);
+    function pickBlinkBlock() {
+      const candidates = blocks.filter(block => block.active && !block.blinking);
+      if (!candidates.length) return null;
+      const heavy = candidates.filter(block => block.level >= 3);
+      const pool = heavy.length ? heavy : candidates;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function startBlink(now) {
+      if (blinkingBlock || falling.length) return;
+      const block = pickBlinkBlock();
+      if (!block) return;
+      block.blinking = true;
+      block.blinkStart = now;
+      blinkingBlock = block;
+      blinkUntil = now + blinkDuration;
+    }
+
+    function releaseFalling(now) {
+      const block = blinkingBlock;
+      blinkingBlock = null;
+      blinkUntil = 0;
+      if (!block) { nextFallAt = now + respawnDelay; return; }
+      block.blinking = false;
+      if (!block.active) { nextFallAt = now + respawnDelay; return; }
+
+      const size = Math.max(15, block.width);
       falling.push({
-        x,
-        y: 55,
+        x: block.x + block.width / 2 - size / 2,
+        y: block.y + block.height / 2 - size / 2,
         width: size,
         height: size,
-        vy: 0.5 + Math.random() * 0.5,
-        hp: level,
-        maxHp: level,
-        level,
+        vy: 0.5 + Math.random() * 0.4,
+        hp: Math.max(1, block.level),
+        maxHp: Math.max(1, block.level),
+        level: block.level,
         active: true,
         angle: 0,
-        spin: (Math.random() - 0.5) * 0.03
+        spin: (Math.random() - 0.5) * 0.02,
+        date: block.date
       });
-      lastFall = now + fallInterval + Math.random() * 1500;
     }
 
     function updateGame(timestamp) {
@@ -1144,6 +1176,12 @@
               destroyed += 1;
               score += 10 + block.level * 10;
               spawnBurst(hx, hy, '#00ff66', 14 + block.level * 3, 2.6);
+              if (block === blinkingBlock) {
+                block.blinking = false;
+                blinkingBlock = null;
+                blinkUntil = 0;
+                nextFallAt = now + respawnDelay;
+              }
             } else {
               score += 10;
               spawnBurst(hx, hy, '#56d364', 7, 1.7);
@@ -1165,6 +1203,7 @@
               destroyed += 1;
               score += 25 + fb.level * 15;
               spawnBurst(fb.x + fb.width / 2, fb.y + fb.height / 2, '#00ff66', 22, 3.2);
+              nextFallAt = now + respawnDelay;
             } else {
               score += 15;
               spawnBurst(hx, hy, '#56d364', 8, 2);
@@ -1180,10 +1219,21 @@
         const fb = falling[j];
         fb.y += fb.vy;
         fb.angle += fb.spin;
-        if (fb.y > canvas.height) falling.splice(j, 1);
+        if (fb.y > canvas.height) {
+          falling.splice(j, 1);
+          nextFallAt = now + respawnDelay;
+        }
       }
 
-      if (now > lastFall) spawnFallingBlock(now);
+      // Cycle: a live contribution cell blinks 3s, then that block falls slowly.
+      if (blinkingBlock && !blinkingBlock.active) {
+        blinkingBlock.blinking = false;
+        blinkingBlock = null;
+        blinkUntil = 0;
+        nextFallAt = now + respawnDelay;
+      }
+      if (blinkingBlock && now >= blinkUntil) releaseFalling(now);
+      if (!blinkingBlock && !falling.length && now >= nextFallAt) startBlink(now);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
@@ -1238,13 +1288,24 @@
       blocks.forEach(block => {
         roundedRectPath(block.x, block.y, block.width, block.height, 3);
         if (block.active) {
-          ctx.fillStyle = colors[Math.max(0, Math.min(block.hp - 1, colors.length - 1))];
-          if (block.level >= 3) {
+          if (block.blinking) {
+            const on = Math.floor((frameTime - block.blinkStart) / 150) % 2 === 0;
+            ctx.globalAlpha = on ? 1 : 0.2;
+            ctx.fillStyle = on ? '#00ff66' : colors[Math.max(0, Math.min(block.hp - 1, colors.length - 1))];
             ctx.shadowColor = '#00ff66';
-            ctx.shadowBlur = 8;
+            ctx.shadowBlur = on ? 12 : 4;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = colors[Math.max(0, Math.min(block.hp - 1, colors.length - 1))];
+            if (block.level >= 3) {
+              ctx.shadowColor = '#00ff66';
+              ctx.shadowBlur = 8;
+            }
+            ctx.fill();
+            ctx.shadowBlur = 0;
           }
-          ctx.fill();
-          ctx.shadowBlur = 0;
         } else {
           ctx.fillStyle = emptyColor;
           ctx.fill();
