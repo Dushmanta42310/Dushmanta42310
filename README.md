@@ -73,7 +73,7 @@ dushmanta@linux-terminal:~$ systemctl status career.service
     <img src="https://img.shields.io/badge/%F0%9F%93%8A%20OPEN%20INTERACTIVE%20CONTRIBUTION%20GRAPH-38BDF8?style=for-the-badge&logoColor=black&color=38BDF8" height="45" alt="Open Interactive Contribution Graph" />
   </a>
 
-  <a href="https://dushmanta42310.github.io/Dushmanta42310/">
+  <a href="https://dushmanta42310.github.io/Dushmanta42310/#game">
     <img src="https://img.shields.io/badge/%F0%9F%9A%80%20PLAY%20CONTRIBUTION%20SPACE%20SHOOTER-00FF66?style=for-the-badge&logoColor=black&color=00FF66" height="45" alt="Play Game Live" />
   </a>
 

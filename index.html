@@ -412,12 +412,31 @@
       right: 16px;
       display: flex;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
       color: var(--green);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 14px;
       font-weight: bold;
       pointer-events: none;
     }
+
+    .game-error {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #ff7b72;
+      background: rgba(13, 17, 23, 0.92);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      z-index: 5;
+    }
+
+    .game-error[hidden] { display: none; }
 
     .controls-hint {
       display: flex;
@@ -518,8 +537,10 @@
         <div id="canvas-container">
           <div class="hud">
             <div>SCORE: <span id="score">0</span></div>
-            <div>CONTRIBUTIONS DESTROYED: <span id="destroyed">0</span></div>
+            <div>DESTROYED: <span id="destroyed">0</span></div>
+            <div>LIVE DAYS: <span id="liveDays">0</span></div>
           </div>
+          <div id="gameError" class="game-error" hidden></div>
           <canvas id="gameCanvas" width="850" height="420"></canvas>
         </div>
         <div class="controls-hint">
@@ -823,12 +844,18 @@
       renderHeatmap();
     });
 
+    function showView(viewId) {
+      document.querySelectorAll('.tab').forEach(item => item.classList.toggle('active', item.dataset.view === viewId));
+      document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === viewId));
+      if (viewId === 'gameView') {
+        try { drawGame(); } catch (error) { showGameError(error); }
+      }
+    }
+
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(item => item.classList.remove('active'));
-        document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.view).classList.add('active');
+        showView(tab.dataset.view);
+        if (tab.dataset.view === 'gameView') history.replaceState(null, '', '#game');
       });
     });
 
@@ -875,8 +902,8 @@
     const blocks = [];
     let lastShot = 0;
     const shotCooldown = 140;
-    const colors = ['#0e4429', '#006d32', '#26a641', '#39d353', '#00ff66'];
-    const emptyColor = '#161b22';
+    const colors = ['#1f6f3a', '#2ea043', '#39d353', '#56d364', '#00ff66'];
+    const emptyColor = '#0d1117';
 
     function buildBlocks() {
       blocks.length = 0;
@@ -907,6 +934,10 @@
           date: dateKey(day.date)
         });
       });
+
+      const activeCount = blocks.reduce((total, block) => total + (block.active ? 1 : 0), 0);
+      const liveEl = document.getElementById('liveDays');
+      if (liveEl) liveEl.textContent = activeCount;
     }
 
     buildBlocks();
@@ -1008,6 +1039,17 @@
       if (!blocks.some(block => block.active)) buildBlocks();
     }
 
+    function roundedRectPath(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
     function drawPlayer() {
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
@@ -1027,8 +1069,7 @@
       ctx.strokeRect(0, 0, canvas.width, canvas.height);
 
       blocks.forEach(block => {
-        ctx.beginPath();
-        ctx.roundRect(block.x, block.y, block.width, block.height, 3);
+        roundedRectPath(block.x, block.y, block.width, block.height, 3);
         if (block.active) {
           ctx.fillStyle = colors[Math.max(0, Math.min(block.hp - 1, colors.length - 1))];
           if (block.level >= 3) {
@@ -1040,6 +1081,9 @@
         } else {
           ctx.fillStyle = emptyColor;
           ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
         }
       });
 
@@ -1051,13 +1095,29 @@
       drawPlayer();
     }
 
+    function showGameError(error) {
+      const box = document.getElementById('gameError');
+      if (!box) return;
+      box.hidden = false;
+      box.textContent = `Space Shooter error: ${error && error.message ? error.message : error}. Try a modern browser (Chrome, Edge, Firefox, Safari).`;
+    }
+
     function gameLoop(timestamp) {
-      updateGame(timestamp);
-      drawGame();
+      try {
+        updateGame(timestamp);
+        drawGame();
+      } catch (error) {
+        showGameError(error);
+        return;
+      }
       requestAnimationFrame(gameLoop);
     }
 
     requestAnimationFrame(gameLoop);
+
+    if (location.hash === '#game' || new URLSearchParams(location.search).get('view') === 'game') {
+      showView('gameView');
+    }
   </script>
 </body>
 </html>
