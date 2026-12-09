@@ -527,6 +527,7 @@
           <div class="btn-kbd">SPACE : Shoot</div>
           <div class="btn-kbd">MOUSE : Move</div>
           <div class="btn-kbd">R : Restart</div>
+          <div class="btn-kbd">GREEN BOX = LIVE CONTRIBUTION DAY</div>
         </div>
       </div>
     </section>
@@ -846,6 +847,7 @@
       }
       document.getElementById('dataSource').textContent = dataSource;
       renderHeatmap();
+      buildBlocks();
     }
 
     loadData();
@@ -873,40 +875,41 @@
     const blocks = [];
     let lastShot = 0;
     const shotCooldown = 140;
-    const colors = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353', '#00ff66'];
+    const colors = ['#0e4429', '#006d32', '#26a641', '#39d353', '#00ff66'];
+    const emptyColor = '#161b22';
 
-    function initBlocks() {
+    function buildBlocks() {
       blocks.length = 0;
-      const cols = 28;
-      const rows = 7;
-      const size = 18;
-      const gap = 6;
-      const offsetX = (canvas.width - (cols * (size + gap))) / 2;
-      const offsetY = 60;
+      const size = 13;
+      const gap = 3;
+      const pitch = size + gap;
+      const maxCols = Math.floor((canvas.width - 10) / pitch);
+      const days = calendar.slice(-maxCols * 7);
+      const cols = Math.ceil(days.length / 7);
+      const offsetX = Math.max(6, (canvas.width - cols * pitch + gap) / 2);
+      const offsetY = 66;
 
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const rand = Math.random();
-          let colorIdx = 1;
-          if (rand > 0.8) colorIdx = 5;
-          else if (rand > 0.6) colorIdx = 4;
-          else if (rand > 0.4) colorIdx = 3;
-          else if (rand > 0.2) colorIdx = 2;
-
-          blocks.push({
-            x: offsetX + c * (size + gap),
-            y: offsetY + r * (size + gap),
-            width: size,
-            height: size,
-            color: colors[colorIdx],
-            hp: colorIdx,
-            active: true
-          });
-        }
-      }
+      days.forEach((day, index) => {
+        const col = Math.floor(index / 7);
+        const row = index % 7;
+        const level = levelFor(day.count);
+        const active = !day.future && day.count > 0;
+        blocks.push({
+          x: offsetX + col * pitch,
+          y: offsetY + row * pitch,
+          width: size,
+          height: size,
+          active,
+          hp: Math.max(1, level),
+          maxHp: Math.max(1, level),
+          level,
+          count: day.count,
+          date: dateKey(day.date)
+        });
+      });
     }
 
-    initBlocks();
+    buildBlocks();
 
     function shoot() {
       bullets.push({ x: player.x + player.width / 2 - 2.5, y: player.y, width: 5, height: 12 });
@@ -922,7 +925,7 @@
       keys.clear();
       player.x = canvas.width / 2 - player.width / 2;
       player.y = canvas.height - 50;
-      initBlocks();
+      buildBlocks();
     }
 
     window.addEventListener('keydown', event => {
@@ -990,9 +993,8 @@
             if (block.hp <= 0) {
               block.active = false;
               destroyed += 1;
-              score += 50;
+              score += 10 + block.level * 10;
             } else {
-              block.color = colors[block.hp];
               score += 10;
             }
             scoreEl.innerText = score;
@@ -1003,7 +1005,7 @@
         }
       }
 
-      if (!blocks.some(block => block.active)) initBlocks();
+      if (!blocks.some(block => block.active)) buildBlocks();
     }
 
     function drawPlayer() {
@@ -1025,10 +1027,18 @@
       ctx.strokeRect(0, 0, canvas.width, canvas.height);
 
       blocks.forEach(block => {
+        ctx.beginPath();
+        ctx.roundRect(block.x, block.y, block.width, block.height, 3);
         if (block.active) {
-          ctx.fillStyle = block.color;
-          ctx.beginPath();
-          ctx.roundRect(block.x, block.y, block.width, block.height, 3);
+          ctx.fillStyle = colors[Math.max(0, Math.min(block.hp - 1, colors.length - 1))];
+          if (block.level >= 3) {
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 8;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.fillStyle = emptyColor;
           ctx.fill();
         }
       });
