@@ -1097,6 +1097,7 @@
       if (!block.active) { nextFallAt = now + respawnDelay; return; }
 
       const size = Math.max(15, block.width);
+      block.active = false;
       falling.push({
         x: block.x + block.width / 2 - size / 2,
         y: block.y + block.height / 2 - size / 2,
@@ -1248,7 +1249,7 @@
       scoreEl.innerText = score;
       destroyedEl.innerText = destroyed;
 
-      if (!blocks.some(block => block.active)) buildBlocks();
+      if (!blocks.some(block => block.active) && !falling.length && !blinkingBlock) buildBlocks();
     }
 
     function roundedRectPath(x, y, w, h, r) {
