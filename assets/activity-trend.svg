@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" fill="none" role="img" aria-label="Contribution activity trend line and area chart">
+  <style>
+    .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1; }
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #39d353; }
+    .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; fill: #8b949e; }
+    .grid { stroke: #21262d; stroke-width: 1; }
+    .ylab, .xlab { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #8b949e; }
+    .line {
+      fill: none;
+      stroke: #39d353;
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      filter: drop-shadow(0 0 6px rgba(57, 211, 83, 0.55));
+      animation: draw 2.2s ease forwards;
+    }
+    .area { fill: url(#trendGradient); opacity: 0; animation: fade 0.9s ease 0.6s forwards; }
+    .dot { fill: #39d353; opacity: 0; animation: pop 0.4s ease forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fade { to { opacity: 1; } }
+    @keyframes pop { to { opacity: 1; } }
+  </style>
+  <defs>
+    <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#39d353" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#39d353" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="300" rx="12" class="bg"/>
+
+  <text x="28" y="38" class="title">Contribution Activity Trend</text>
+  <text x="872" y="38" class="subtitle" text-anchor="end">weekly &#183; last 6 months</text>
+
+  <line class="grid" x1="70" y1="80" x2="870" y2="80"/><text class="ylab" x="60" y="84" text-anchor="end">16</text>
+  <line class="grid" x1="70" y1="122.5" x2="870" y2="122.5"/><text class="ylab" x="60" y="126.5" text-anchor="end">12</text>
+  <line class="grid" x1="70" y1="165" x2="870" y2="165"/><text class="ylab" x="60" y="169" text-anchor="end">8</text>
+  <line class="grid" x1="70" y1="207.5" x2="870" y2="207.5"/><text class="ylab" x="60" y="211.5" text-anchor="end">4</text>
+  <line class="grid" x1="70" y1="250" x2="870" y2="250"/><text class="ylab" x="60" y="254" text-anchor="end">0</text>
+
+  <path class="area" d="M70 250 L70 218.1 L104.8 196.9 L139.6 228.8 L174.3 165 L209.1 186.3 L243.9 154.4 L278.7 207.5 L313.5 175.6 L348.3 122.5 L383 143.8 L417.8 186.3 L452.6 101.3 L487.4 154.4 L522.2 133.1 L557 175.6 L591.7 90.6 L626.5 111.9 L661.3 165 L696.1 143.8 L730.9 80 L765.7 122.5 L800.4 154.4 L835.2 101.3 L870 133.1 L870 250 Z"/>
+  <path class="line" d="M70 218.1 L104.8 196.9 L139.6 228.8 L174.3 165 L209.1 186.3 L243.9 154.4 L278.7 207.5 L313.5 175.6 L348.3 122.5 L383 143.8 L417.8 186.3 L452.6 101.3 L487.4 154.4 L522.2 133.1 L557 175.6 L591.7 90.6 L626.5 111.9 L661.3 165 L696.1 143.8 L730.9 80 L765.7 122.5 L800.4 154.4 L835.2 101.3 L870 133.1"/>
+
+  <circle class="dot" cx="70" cy="218.1" r="3" style="animation-delay:0.00s"/>
+  <circle class="dot" cx="104.8" cy="196.9" r="3" style="animation-delay:0.08s"/>
+  <circle class="dot" cx="139.6" cy="228.8" r="3" style="animation-delay:0.16s"/>
+  <circle class="dot" cx="174.3" cy="165" r="3" style="animation-delay:0.24s"/>
+  <circle class="dot" cx="209.1" cy="186.3" r="3" style="animation-delay:0.32s"/>
+  <circle class="dot" cx="243.9" cy="154.4" r="3" style="animation-delay:0.40s"/>
+  <circle class="dot" cx="278.7" cy="207.5" r="3" style="animation-delay:0.48s"/>
+  <circle class="dot" cx="313.5" cy="175.6" r="3" style="animation-delay:0.56s"/>
+  <circle class="dot" cx="348.3" cy="122.5" r="3" style="animation-delay:0.64s"/>
+  <circle class="dot" cx="383" cy="143.8" r="3" style="animation-delay:0.72s"/>
+  <circle class="dot" cx="417.8" cy="186.3" r="3" style="animation-delay:0.80s"/>
+  <circle class="dot" cx="452.6" cy="101.3" r="3" style="animation-delay:0.88s"/>
+  <circle class="dot" cx="487.4" cy="154.4" r="3" style="animation-delay:0.96s"/>
+  <circle class="dot" cx="522.2" cy="133.1" r="3" style="animation-delay:1.04s"/>
+  <circle class="dot" cx="557" cy="175.6" r="3" style="animation-delay:1.12s"/>
+  <circle class="dot" cx="591.7" cy="90.6" r="3" style="animation-delay:1.20s"/>
+  <circle class="dot" cx="626.5" cy="111.9" r="3" style="animation-delay:1.28s"/>
+  <circle class="dot" cx="661.3" cy="165" r="3" style="animation-delay:1.36s"/>
+  <circle class="dot" cx="696.1" cy="143.8" r="3" style="animation-delay:1.44s"/>
+  <circle class="dot" cx="730.9" cy="80" r="3" style="animation-delay:1.52s"/>
+  <circle class="dot" cx="765.7" cy="122.5" r="3" style="animation-delay:1.60s"/>
+  <circle class="dot" cx="800.4" cy="154.4" r="3" style="animation-delay:1.68s"/>
+  <circle class="dot" cx="835.2" cy="101.3" r="3" style="animation-delay:1.76s"/>
+  <circle class="dot" cx="870" cy="133.1" r="3" style="animation-delay:1.84s"/>
+
+  <text class="xlab" x="70" y="270" text-anchor="middle">Jun</text>
+  <text class="xlab" x="209.1" y="270" text-anchor="middle">Jul</text>
+  <text class="xlab" x="348.3" y="270" text-anchor="middle">Aug</text>
+  <text class="xlab" x="487.4" y="270" text-anchor="middle">Sep</text>
+  <text class="xlab" x="626.5" y="270" text-anchor="middle">Oct</text>
+  <text class="xlab" x="765.7" y="270" text-anchor="middle">Nov</text>
+  <text class="xlab" x="870" y="270" text-anchor="middle">Dec</text>
+</svg>

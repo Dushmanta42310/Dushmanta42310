@@ -110,6 +110,14 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 
 ### Skills
 
+<div align="center">
+  <a href="https://dushmanta42310.github.io/Dushmanta42310/#trend" title="Open the interactive Activity Trend graph">
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261210" width="100%" alt="Animated contribution activity trend line and area chart" />
+  </a>
+  <br/>
+  <sub>▶ <b>Click the graph to explore the interactive weekly trend</b></sub>
+</div>
+
 #### Data Analytics & BI
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
