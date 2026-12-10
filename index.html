@@ -356,6 +356,69 @@
       margin-top: 6px;
     }
 
+    .line-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .line-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+    }
+
+    .line-grid {
+      stroke: rgba(255, 255, 255, 0.06);
+      stroke-width: 1;
+    }
+
+    .line-axis {
+      fill: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .line-area { fill: url(#lineGradient); }
+
+    .line-path {
+      fill: none;
+      stroke: #39d353;
+      stroke-width: 2.5;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px rgba(57, 211, 83, 0.55));
+    }
+
+    .line-dot { fill: #39d353; }
+
+    .line-guide {
+      stroke: rgba(57, 211, 83, 0.55);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+    }
+
+    .line-focus {
+      fill: #0d1117;
+      stroke: #39d353;
+      stroke-width: 2.5;
+    }
+
+    .line-zone {
+      fill: transparent;
+      cursor: crosshair;
+    }
+
+    .line-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .line-note b { color: #39d353; }
+
     .tooltip {
       position: fixed;
       z-index: 30;
@@ -505,6 +568,7 @@
 
     <nav class="tabs" aria-label="Views">
       <button class="tab active" data-view="graphView">Contribution Graph</button>
+      <button class="tab" data-view="lineView">Activity Trend</button>
       <button class="tab" data-view="gameView">Space Shooter</button>
     </nav>
 
@@ -563,6 +627,33 @@
           <div class="source">HOVER BARS FOR TOTALS</div>
         </div>
         <div id="barChart" class="bar-chart"></div>
+      </div>
+    </section>
+
+    <section id="lineView" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">ACTIVITY TREND</div>
+          <div class="source">WEEKLY CONTRIBUTIONS</div>
+        </div>
+
+        <div class="controls" aria-label="Trend range">
+          <button class="control active" data-range="90">90 days</button>
+          <button class="control" data-range="180">6 months</button>
+          <button class="control" data-range="371">1 year</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><b id="lineTotal">0</b><span>Total this range</span></div>
+          <div class="stat"><b id="lineActiveWeeks">0</b><span>Active weeks</span></div>
+          <div class="stat"><b id="lineBestWeek">0</b><span>Best week</span></div>
+          <div class="stat"><b id="lineAvgWeek">0</b><span>Avg / week</span></div>
+        </div>
+
+        <div class="line-wrap">
+          <svg id="lineChart" viewBox="0 0 1000 320" role="img" aria-label="Weekly contribution trend area chart"></svg>
+        </div>
+        <p class="line-note">Hover the chart to inspect each week &middot; green area = <b>#39d353</b></p>
       </div>
     </section>
 
@@ -718,6 +809,7 @@
       daysRow.innerHTML = html;
       updateStats(days);
       renderBars(days);
+      renderLineChart();
       if (selected) updateDetails();
     }
 
@@ -767,6 +859,98 @@
           <small>${month.label}</small>
         </div>
       `).join('');
+    }
+
+    let lineWeeks = [];
+
+    function weeklySeries() {
+      const days = visibleDays().filter(day => !day.future);
+      const weeks = [];
+      for (let i = 0; i < days.length; i += 7) {
+        const chunk = days.slice(i, i + 7);
+        const total = chunk.reduce((sum, day) => sum + day.count, 0);
+        weeks.push({ start: chunk[0].date, end: chunk[chunk.length - 1].date, total });
+      }
+      return weeks;
+    }
+
+    function renderLineChart() {
+      const svg = document.getElementById('lineChart');
+      if (!svg) return;
+
+      lineWeeks = weeklySeries();
+      const n = lineWeeks.length;
+      const total = lineWeeks.reduce((sum, week) => sum + week.total, 0);
+      const activeWeeks = lineWeeks.filter(week => week.total > 0).length;
+      const bestWeek = lineWeeks.reduce((max, week) => Math.max(max, week.total), 0);
+      document.getElementById('lineTotal').textContent = total;
+      document.getElementById('lineActiveWeeks').textContent = activeWeeks;
+      document.getElementById('lineBestWeek').textContent = bestWeek;
+      document.getElementById('lineAvgWeek').textContent = n ? (total / n).toFixed(1) : '0';
+
+      const W = 1000;
+      const H = 320;
+      const padL = 48;
+      const padR = 20;
+      const padT = 24;
+      const padB = 36;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+      if (!n) { svg.innerHTML = ''; return; }
+
+      const max = Math.max(...lineWeeks.map(week => week.total), 1);
+      const xFor = i => n <= 1 ? padL + innerW / 2 : padL + (i / (n - 1)) * innerW;
+      const yFor = value => padT + innerH - (value / max) * innerH;
+
+      let grid = '';
+      for (let g = 0; g <= 4; g++) {
+        const value = Math.round(max * g / 4);
+        const y = yFor(value);
+        grid += `<line class="line-grid" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"></line>`;
+        grid += `<text class="line-axis" x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end">${value}</text>`;
+      }
+
+      const step = Math.max(1, Math.ceil(n / 8));
+      let lastLabel = '';
+      for (let i = 0; i < n; i += step) {
+        const label = monthNames[lineWeeks[i].start.getMonth()];
+        if (label === lastLabel && i !== 0) continue;
+        lastLabel = label;
+        grid += `<text class="line-axis" x="${xFor(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${label}</text>`;
+      }
+
+      const points = lineWeeks.map((week, i) => [xFor(i), yFor(week.total)]);
+      const linePath = points.map((point, i) => `${i === 0 ? 'M' : 'L'}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(' ');
+      const baseline = padT + innerH;
+      const areaPath = `M${points[0][0].toFixed(1)} ${baseline} ` +
+        points.map(point => `L${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(' ') +
+        ` L${points[n - 1][0].toFixed(1)} ${baseline} Z`;
+
+      const dots = points.map(point => `<circle class="line-dot" cx="${point[0].toFixed(1)}" cy="${point[1].toFixed(1)}" r="2.5"></circle>`).join('');
+
+      const zoneWidth = n > 1 ? innerW / (n - 1) : innerW;
+      const zones = points.map((point, i) => {
+        const half = zoneWidth / 2;
+        const x = Math.max(padL, point[0] - half);
+        const width = Math.max(Math.min(point[0] + half, W - padR) - x, 1);
+        return `<rect class="line-zone" data-index="${i}" data-cx="${point[0].toFixed(1)}" data-cy="${point[1].toFixed(1)}" x="${x.toFixed(1)}" y="${padT}" width="${width.toFixed(1)}" height="${innerH}"></rect>`;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#39d353" stop-opacity="0.45"></stop>
+            <stop offset="100%" stop-color="#39d353" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <path class="line-area" d="${areaPath}"></path>
+        <path class="line-path" d="${linePath}"></path>
+        ${dots}
+        <line id="lineGuide" class="line-guide" x1="0" y1="${padT}" x2="0" y2="${baseline}" visibility="hidden"></line>
+        <circle id="lineFocus" class="line-focus" cx="0" cy="0" r="6" visibility="hidden"></circle>
+        ${zones}
+      `;
     }
 
     function updateDetails() {
@@ -857,11 +1041,42 @@
 
     barChart.addEventListener('mouseleave', hideTooltip);
 
+    const lineSvg = document.getElementById('lineChart');
+
+    lineSvg.addEventListener('pointermove', event => {
+      const zone = event.target.closest('.line-zone');
+      if (!zone) return;
+      const index = Number(zone.dataset.index);
+      const cx = Number(zone.dataset.cx);
+      const cy = Number(zone.dataset.cy);
+      const guide = document.getElementById('lineGuide');
+      const focus = document.getElementById('lineFocus');
+      if (guide) {
+        guide.setAttribute('x1', cx);
+        guide.setAttribute('x2', cx);
+        guide.setAttribute('visibility', 'visible');
+      }
+      if (focus) {
+        focus.setAttribute('cx', cx);
+        focus.setAttribute('cy', cy);
+        focus.setAttribute('visibility', 'visible');
+      }
+      const week = lineWeeks[index];
+      if (week) showTooltip(`<b>${week.total}</b> contributions &middot; week of ${formatDate(week.start)}`, event, zone);
+    });
+
+    lineSvg.addEventListener('pointerleave', () => {
+      hideTooltip();
+      const guide = document.getElementById('lineGuide');
+      const focus = document.getElementById('lineFocus');
+      if (guide) guide.setAttribute('visibility', 'hidden');
+      if (focus) focus.setAttribute('visibility', 'hidden');
+    });
+
     document.querySelectorAll('.control[data-range]').forEach(button => {
       button.addEventListener('click', () => {
         rangeDays = Number(button.dataset.range);
-        document.querySelectorAll('.control[data-range]').forEach(item => item.classList.remove('active'));
-        button.classList.add('active');
+        document.querySelectorAll('.control[data-range]').forEach(item => item.classList.toggle('active', Number(item.dataset.range) === rangeDays));
         renderHeatmap();
       });
     });
@@ -885,6 +1100,9 @@
     function showView(viewId) {
       document.querySelectorAll('.tab').forEach(item => item.classList.toggle('active', item.dataset.view === viewId));
       document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === viewId));
+      if (viewId === 'lineView') {
+        renderLineChart();
+      }
       if (viewId === 'gameView') {
         try { drawGame(); } catch (error) { showGameError(error); }
       }
@@ -894,6 +1112,8 @@
       tab.addEventListener('click', () => {
         showView(tab.dataset.view);
         if (tab.dataset.view === 'gameView') history.replaceState(null, '', '#game');
+        else if (tab.dataset.view === 'lineView') history.replaceState(null, '', '#trend');
+        else history.replaceState(null, '', location.pathname + location.search);
       });
     });
 
@@ -1381,6 +1601,8 @@
 
     if (location.hash === '#game' || new URLSearchParams(location.search).get('view') === 'game') {
       showView('gameView');
+    } else if (location.hash === '#trend' || new URLSearchParams(location.search).get('view') === 'trend') {
+      showView('lineView');
     }
   </script>
 </body>
