@@ -616,7 +616,7 @@
       <div class="panel details">
         <div>
           <h3 id="detailTitle">Select a square</h3>
-          <p id="detailText">Click any day to inspect its contribution count and weekly activity.</p>
+          <p id="detailText">Click any day or graph dot to see how many commits were made that day.</p>
         </div>
         <button id="clearSelection" class="control">Clear selection</button>
       </div>
@@ -634,7 +634,7 @@
       <div class="panel">
         <div class="panel-head">
           <div class="panel-title">ACTIVITY TREND</div>
-          <div class="source">WEEKLY CONTRIBUTIONS</div>
+          <div class="source">DAILY CONTRIBUTIONS (REAL GITHUB API)</div>
         </div>
 
         <div class="controls" aria-label="Trend range">
@@ -651,9 +651,9 @@
         </div>
 
         <div class="line-wrap">
-          <svg id="lineChart" viewBox="0 0 1000 320" role="img" aria-label="Daily contribution trend: contributions vs days"></svg>
+          <svg id="lineChart" viewBox="0 0 1000 320" role="img" aria-label="Daily contribution trend: commits vs days"></svg>
         </div>
-        <p class="line-note">Dotted line = contributions per day (real GitHub API) · hover for details · X: days · Y: contributions</p>
+        <p class="line-note" id="lineNote">Dotted line = contributions per day (real GitHub API) · hover/click a dot to see commits for that day · X: days · Y: contributions</p>
       </div>
     </section>
 
@@ -969,12 +969,53 @@
       `;
 
       window.__lineSeries = series;
+      bindLineChart();
+    }
+
+    function bindLineChart() {
+      const svg = document.getElementById('lineChart');
+      if (!svg) return;
+      const guide = document.getElementById('lineGuide');
+      const focus = document.getElementById('lineFocus');
+      const zones = svg.querySelectorAll('.line-zone');
+      zones.forEach(zone => {
+        const show = (e) => {
+          const i = +zone.dataset.index;
+          const series = window.__lineSeries || [];
+          const d = series[i];
+          if (!d) return;
+          const label = dateKey(d.date) + ': <b>' + d.count + ' commit' + (d.count === 1 ? '' : 's') + '</b>';
+          showTooltip(label, e, zone);
+          if (guide) { guide.setAttribute('x1', zone.dataset.cx); guide.setAttribute('x2', zone.dataset.cx); guide.setAttribute('visibility', 'visible'); }
+          if (focus) { focus.setAttribute('cx', zone.dataset.cx); focus.setAttribute('cy', zone.dataset.cy); focus.setAttribute('visibility', 'visible'); }
+        };
+        zone.addEventListener('mousemove', show);
+        zone.addEventListener('mouseenter', show);
+        zone.addEventListener('mouseleave', () => {
+          hideTooltip();
+          if (guide) guide.setAttribute('visibility', 'hidden');
+          if (focus) focus.setAttribute('visibility', 'hidden');
+        });
+        zone.addEventListener('click', (e) => {
+          const i = +zone.dataset.index;
+          const series = window.__lineSeries || [];
+          const d = series[i];
+          if (!d) return;
+          selectedDate = dateKey(d.date);
+          renderHeatmap();
+          show(e);
+          const title = document.getElementById('detailTitle');
+          const text = document.getElementById('detailText');
+          if (title) title.textContent = formatDate(d.date);
+          if (text) text.innerHTML = '<strong>' + d.count + ' commit' + (d.count === 1 ? '' : 's') + '</strong> on this day';
+        });
+      });
     }
 
     function updateDetails() {
       if (!selectedDate) {
         document.getElementById('detailTitle').textContent = 'Select a square';
-        document.getElementById('detailText').textContent = 'Click any day to inspect its contribution count and weekly activity.';
+        document.getElementById('detailText').textContent = 'Click any day or graph dot to see how many commits were made that day.';
         return;
       }
 
@@ -1625,5 +1666,11 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+
 
 
