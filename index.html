@@ -688,6 +688,7 @@
   <script>
     const username = 'Dushmanta42310';
     const liveUrl = `https://raw.githubusercontent.com/${username}/${username}/output/contributions.json`;
+    const liveApiUrl = `https://github-contributions-api.jogruber.de/v4/${username}?y=last`;
     const dayMs = 86400000;
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const colorNames = ['No contributions', 'Light', 'Moderate', 'Strong', 'Peak'];
@@ -768,6 +769,12 @@
       days.forEach(day => {
         day.count = counts.get(dateKey(day.date)) || 0;
       });
+    }
+
+    function applyLiveApiData(days, contributions) {
+      const counts = new Map();
+      contributions.forEach(day => { counts.set(day.date, Number(day.count) || 0); });
+      days.forEach(day => { const k = dateKey(day.date); if (counts.has(k)) day.count = counts.get(k); });
     }
 
     function visibleDays() {
@@ -1176,25 +1183,68 @@
       });
     });
 
-    async function loadData() {
-      calendar = buildCalendar();
-      try {
-        const response = await fetch(`${liveUrl}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!response.ok) throw new Error('Live data unavailable');
-        const data = await response.json();
-        if (!Array.isArray(data.weeks) || !data.weeks.length) throw new Error('Invalid live data');
-        applyLiveData(calendar, data.weeks);
-        dataSource = data.updatedAt ? `LIVE Â· ${new Date(data.updatedAt).toLocaleDateString()}` : 'LIVE DATA';
-      } catch (error) {
-        applyDemoData(calendar);
-        dataSource = 'DEMO DATA';
-      }
-      document.getElementById('dataSource').textContent = dataSource;
+    function renderAll() {
       renderHeatmap();
-      buildBlocks();
+      renderLineChart();
+      updateDetails();
+    }
+
+    async function loadData(opts) {
+      const first = !opts || !opts.silent;
+      if (!calendar.length) calendar = buildCalendar();
+      let gotLive = false;
+
+      // Primary: real-time public contributions API (mirrors GitHub)
+      try {
+        const r = await fetch(`${liveApiUrl}&t=${Date.now()}`, { cache: 'no-store' });
+        if (r.ok) {
+          const api = await r.json();
+          if (Array.isArray(api.contributions) && api.contributions.length) {
+            calendar = buildCalendar();
+            applyLiveApiData(calendar, api.contributions);
+            const total = api.total && (api.total.lastYear ?? api.total['lastYear']);
+            dataSource = `LIVE (GitHub API) ? ${new Date().toLocaleTimeString()}${total !== undefined ? ' ? ' + total + ' contributions/yr' : ''}`;
+            gotLive = true;
+          }
+        }
+      } catch (e) { /* fallback below */ }
+
+      // Fallback: repo-generated contributions.json
+      if (!gotLive) {
+        try {
+          const response = await fetch(`${liveUrl}?t=${Date.now()}`, { cache: 'no-store' });
+          if (response.ok) {
+            const data = await response.json();
+            if (Array.isArray(data.weeks) && data.weeks.length) {
+              calendar = buildCalendar();
+              applyLiveData(calendar, data.weeks);
+              dataSource = data.updatedAt ? `LIVE (repo) ? ${new Date(data.updatedAt).toLocaleString()}` : 'LIVE (repo)';
+              gotLive = true;
+            }
+          }
+        } catch (e) { /* fallback below */ }
+      }
+
+      if (!gotLive) {
+        calendar = buildCalendar();
+        applyDemoData(calendar);
+        dataSource = 'DEMO DATA (API unavailable)';
+      }
+
+      const srcEl=document.getElementById('dataSource'); srcEl.textContent=dataSource; srcEl.title='Auto-refreshes every 30s. Click to refresh now.'; srcEl.style.cursor='pointer'; srcEl.onclick=()=>loadData({silent:false});
+      renderAll();
+      if (!window.__blocksBuilt) { buildBlocks(); window.__blocksBuilt = true; }
+      else { syncBlocksWithCalendar(); }
+    }
+
+    function syncBlocksWithCalendar() {
+      if (!Array.isArray(blocks) || !blocks.length) return;
+      const byDate = new Map(calendar.map(d => [dateKey(d.date), d]));
+      blocks.forEach(b => { const d = byDate.get(b.date); if (d) b.count = d.count; });
     }
 
     loadData();
+    setInterval(() => loadData({ silent: true }), 30000);
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -1666,6 +1716,7 @@
   </script>
 </body>
 </html>
+
 
 
 
