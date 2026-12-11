@@ -108,7 +108,7 @@ jobs:
               const r = days[i].count > 0 ? 3 : 2.2;
               const opacity = days[i].count > 0 ? 1 : 0.4;
               const fill = days[i].count > 0 ? '#39d353' : '#30363d';
-              dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" opacity="${opacity}"><title>${days[i].date}: ${days[i].count} contributions</title></circle>`;
+              dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" opacity="${opacity}"><title>${days[i].date}: ${days[i].count} commits</title></circle>`;
             }
             const polyline = pts.join(' ');
             const areaPoints = `${padL},${(padT+innerH).toFixed(1)} ${pts.join(' ')} ${(padL+innerW).toFixed(1)},${(padT+innerH).toFixed(1)}`;
@@ -177,3 +177,4 @@ jobs:
           git add assets/activity-trend.svg
           git diff --staged --quiet || git commit -m "chore: update activity trend graph [skip ci]"
           git push
+
