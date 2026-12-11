@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
   <!-- Waving Header Banner -->
   <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,10,30,50&height=220&section=header&text=Dushmanta%20Dev&fontSize=42&fontColor=ffffff&animation=twinkling&subtext=Data%20Analytics%20%7C%20AI/ML%20%7C%20Cloud%20Engineer%20%7C%20DBA&subtextSize=18&subtextY=75" width="100%" alt="Header Banner"/>
 
@@ -30,7 +30,7 @@
     <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/skill-bars.svg" width="100%" alt="Animated skill proficiency dashboard" />
   </a>
 
-  <sub>Animated SVG cards · click any card to explore</sub>
+  <sub>Animated SVG cards Â· click any card to explore</sub>
 </div>
 
 ---
@@ -59,12 +59,12 @@ dushmanta@linux-terminal:~$ cat core_competencies.json
 }
 
 dushmanta@linux-terminal:~$ systemctl status career.service
-● career.service - Active (running) | Building scalable AI & data systems
+â— career.service - Active (running) | Building scalable AI & data systems
 ```
 
 ---
 
-### Interactive Contribution Graph & Space Shooter 🚀📊🎮
+### Interactive Contribution Graph & Space Shooter ðŸš€ðŸ“ŠðŸŽ®
 
 <div align="center">
   <p><b>Explore Dushmanta's contribution heatmap, filter activity, and play the space shooter!</b></p>
@@ -84,7 +84,7 @@ dushmanta@linux-terminal:~$ systemctl status career.service
     <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/space-shooter.svg?v=20261209" width="100%" alt="Contribution Space Shooter - click to play the interactive version" />
   </a>
   <br/>
-  <sub>▶ <b>Click the shooter to play it live</b> — <code>W A S D</code> move · <code>SPACE</code> shoot · green boxes = your real contribution days up to today</sub>
+  <sub>â–¶ <b>Click the shooter to play it live</b> â€” <code>W A S D</code> move Â· <code>SPACE</code> shoot Â· green boxes = your real contribution days up to today</sub>
 </div>
 
 ---
@@ -106,17 +106,19 @@ dushmanta@linux-terminal:~$ systemctl status career.service
   <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/top-languages.svg" height="170" alt="Top Languages" />
 </div>
 
+<br/>
+
+<div align="center">
+  <a href="https://dushmanta42310.github.io/Dushmanta42310/#trend" title="Open the interactive contribution trend graph">
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261211" width="100%" alt="Live contribution trend graph - contributions vs days" />
+  </a>
+  <br/>
+  <sub><b>Live contribution trend</b> (real GitHub API) Â· contributions vs days Â· click to explore</sub>
+</div>
+
 ---
 
 ### Skills
-
-<div align="center">
-  <a href="https://dushmanta42310.github.io/Dushmanta42310/#trend" title="Open the interactive Activity Trend graph">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261210" width="100%" alt="Animated contribution activity trend line and area chart" />
-  </a>
-  <br/>
-  <sub>▶ <b>Click the graph to explore the interactive weekly trend</b></sub>
-</div>
 
 #### Data Analytics & BI
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -153,3 +155,5 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 [![X / Twitter](https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D36366Dushmanta)
 [![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/its___.shinchan)
 [![Portfolio](https://img.shields.io/badge/Portfolio-00FF66?style=flat-square&logo=aboutdotme&logoColor=black)](https://dushmanta42310.github.io/portfolio/#projects)
+
+

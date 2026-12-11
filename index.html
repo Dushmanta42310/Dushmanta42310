@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -644,16 +644,16 @@
         </div>
 
         <div class="stat-grid">
-          <div class="stat"><b id="lineTotal">0</b><span>Total this range</span></div>
-          <div class="stat"><b id="lineActiveWeeks">0</b><span>Active weeks</span></div>
-          <div class="stat"><b id="lineBestWeek">0</b><span>Best week</span></div>
-          <div class="stat"><b id="lineAvgWeek">0</b><span>Avg / week</span></div>
+          <div class="stat"><b id="lineTotal">0</b><span>Total contributions</span></div>
+          <div class="stat"><b id="lineActiveWeeks">0</b><span>Active days</span></div>
+          <div class="stat"><b id="lineBestWeek">0</b><span>Peak day</span></div>
+          <div class="stat"><b id="lineAvgWeek">0</b><span>Avg / day</span></div>
         </div>
 
         <div class="line-wrap">
-          <svg id="lineChart" viewBox="0 0 1000 320" role="img" aria-label="Weekly contribution trend area chart"></svg>
+          <svg id="lineChart" viewBox="0 0 1000 320" role="img" aria-label="Daily contribution trend: contributions vs days"></svg>
         </div>
-        <p class="line-note">Hover the chart to inspect each week &middot; green area = <b>#39d353</b></p>
+        <p class="line-note">Dotted line = contributions per day (real GitHub API) · hover for details · X: days · Y: contributions</p>
       </div>
     </section>
 
@@ -874,31 +874,36 @@
       return weeks;
     }
 
+    function dailySeries() {
+      return visibleDays().filter(day => !day.future);
+    }
+
     function renderLineChart() {
       const svg = document.getElementById('lineChart');
       if (!svg) return;
 
+      const series = dailySeries();
       lineWeeks = weeklySeries();
-      const n = lineWeeks.length;
-      const total = lineWeeks.reduce((sum, week) => sum + week.total, 0);
-      const activeWeeks = lineWeeks.filter(week => week.total > 0).length;
-      const bestWeek = lineWeeks.reduce((max, week) => Math.max(max, week.total), 0);
+      const n = series.length;
+      const total = series.reduce((sum, d) => sum + d.count, 0);
+      const activeDays = series.filter(d => d.count > 0).length;
+      const bestDay = series.reduce((max, d) => Math.max(max, d.count), 0);
       document.getElementById('lineTotal').textContent = total;
-      document.getElementById('lineActiveWeeks').textContent = activeWeeks;
-      document.getElementById('lineBestWeek').textContent = bestWeek;
-      document.getElementById('lineAvgWeek').textContent = n ? (total / n).toFixed(1) : '0';
+      document.getElementById('lineActiveWeeks').textContent = activeDays;
+      document.getElementById('lineBestWeek').textContent = bestDay;
+      document.getElementById('lineAvgWeek').textContent = n ? (total / n).toFixed(2) : '0';
 
       const W = 1000;
       const H = 320;
-      const padL = 48;
+      const padL = 52;
       const padR = 20;
       const padT = 24;
-      const padB = 36;
+      const padB = 40;
       const innerW = W - padL - padR;
       const innerH = H - padT - padB;
       if (!n) { svg.innerHTML = ''; return; }
 
-      const max = Math.max(...lineWeeks.map(week => week.total), 1);
+      const max = Math.max(...series.map(d => d.count), 1);
       const xFor = i => n <= 1 ? padL + innerW / 2 : padL + (i / (n - 1)) * innerW;
       const yFor = value => padT + innerH - (value / max) * innerH;
 
@@ -910,23 +915,34 @@
         grid += `<text class="line-axis" x="${padL - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end">${value}</text>`;
       }
 
-      const step = Math.max(1, Math.ceil(n / 8));
+      const step = Math.max(1, Math.floor(n / 8));
       let lastLabel = '';
       for (let i = 0; i < n; i += step) {
-        const label = monthNames[lineWeeks[i].start.getMonth()];
+        const label = monthNames[series[i].date.getMonth()] + ' ' + series[i].date.getDate();
         if (label === lastLabel && i !== 0) continue;
         lastLabel = label;
-        grid += `<text class="line-axis" x="${xFor(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${label}</text>`;
+        grid += `<text class="line-axis" x="${xFor(i).toFixed(1)}" y="${H - 10}" text-anchor="middle">${label}</text>`;
+      }
+      {
+        const i = n - 1;
+        const label = monthNames[series[i].date.getMonth()] + ' ' + series[i].date.getDate();
+        grid += `<text class="line-axis" x="${xFor(i).toFixed(1)}" y="${H - 10}" text-anchor="middle">${label}</text>`;
       }
 
-      const points = lineWeeks.map((week, i) => [xFor(i), yFor(week.total)]);
-      const linePath = points.map((point, i) => `${i === 0 ? 'M' : 'L'}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(' ');
+      const points = series.map((d, i) => [xFor(i), yFor(d.count)]);
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
       const baseline = padT + innerH;
       const areaPath = `M${points[0][0].toFixed(1)} ${baseline} ` +
-        points.map(point => `L${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(' ') +
+        points.map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ') +
         ` L${points[n - 1][0].toFixed(1)} ${baseline} Z`;
 
-      const dots = points.map(point => `<circle class="line-dot" cx="${point[0].toFixed(1)}" cy="${point[1].toFixed(1)}" r="2.5"></circle>`).join('');
+      const dots = points.map((p, i) => {
+        const c = series[i].count;
+        const r = c > 0 ? 3 : 2;
+        const fill = c > 0 ? '#39d353' : '#30363d';
+        const op = c > 0 ? 1 : 0.45;
+        return `<circle class="line-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${fill}" opacity="${op}"><title>${dateKey(series[i].date)}: ${c} contributions</title></circle>`;
+      }).join('');
 
       const zoneWidth = n > 1 ? innerW / (n - 1) : innerW;
       const zones = points.map((point, i) => {
@@ -939,18 +955,20 @@
       svg.innerHTML = `
         <defs>
           <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#39d353" stop-opacity="0.45"></stop>
+            <stop offset="0%" stop-color="#39d353" stop-opacity="0.35"></stop>
             <stop offset="100%" stop-color="#39d353" stop-opacity="0"></stop>
           </linearGradient>
         </defs>
         ${grid}
         <path class="line-area" d="${areaPath}"></path>
-        <path class="line-path" d="${linePath}"></path>
+        <path class="line-path" d="${linePath}" style="stroke-dasharray:4 3"></path>
         ${dots}
         <line id="lineGuide" class="line-guide" x1="0" y1="${padT}" x2="0" y2="${baseline}" visibility="hidden"></line>
-        <circle id="lineFocus" class="line-focus" cx="0" cy="0" r="6" visibility="hidden"></circle>
+        <circle id="lineFocus" class="line-focus" cx="0" cy="0" r="5" visibility="hidden"></circle>
         ${zones}
       `;
+
+      window.__lineSeries = series;
     }
 
     function updateDetails() {
@@ -968,7 +986,7 @@
       const week = calendar.slice(weekStart, weekStart + 7);
       const weekTotal = week.reduce((sum, item) => sum + item.count, 0);
       document.getElementById('detailTitle').textContent = formatDate(day.date);
-      document.getElementById('detailText').innerHTML = `<strong>${day.count} contributions</strong> · ${colorNames[levelFor(day.count)]} · ${weekTotal} in this week`;
+      document.getElementById('detailText').innerHTML = `<strong>${day.count} contributions</strong> Â· ${colorNames[levelFor(day.count)]} Â· ${weekTotal} in this week`;
     }
 
     function selectDay(key) {
@@ -1020,7 +1038,7 @@
     daysRow.addEventListener('mousemove', event => {
       const cell = event.target.closest('.cell');
       if (!cell || cell.classList.contains('future')) return;
-      showTooltip(`<b>${cell.dataset.count}</b> contributions · ${cell.dataset.date}`, event, cell);
+      showTooltip(`<b>${cell.dataset.count}</b> contributions Â· ${cell.dataset.date}`, event, cell);
     });
 
     daysRow.addEventListener('mouseleave', hideTooltip);
@@ -1028,7 +1046,7 @@
     daysRow.addEventListener('focusin', event => {
       const cell = event.target.closest('.cell');
       if (!cell || cell.classList.contains('future')) return;
-      showTooltip(`<b>${cell.dataset.count}</b> contributions · ${cell.dataset.date}`, null, cell);
+      showTooltip(`<b>${cell.dataset.count}</b> contributions Â· ${cell.dataset.date}`, null, cell);
     });
 
     daysRow.addEventListener('focusout', hideTooltip);
@@ -1125,7 +1143,7 @@
         const data = await response.json();
         if (!Array.isArray(data.weeks) || !data.weeks.length) throw new Error('Invalid live data');
         applyLiveData(calendar, data.weeks);
-        dataSource = data.updatedAt ? `LIVE · ${new Date(data.updatedAt).toLocaleDateString()}` : 'LIVE DATA';
+        dataSource = data.updatedAt ? `LIVE Â· ${new Date(data.updatedAt).toLocaleDateString()}` : 'LIVE DATA';
       } catch (error) {
         applyDemoData(calendar);
         dataSource = 'DEMO DATA';
@@ -1607,3 +1625,5 @@
   </script>
 </body>
 </html>
+
+

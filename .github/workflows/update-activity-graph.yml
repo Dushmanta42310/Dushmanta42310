@@ -1,0 +1,179 @@
+﻿name: Update Activity Trend Graph
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  update-graph:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate activity trend SVG from GitHub API
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            const query = `query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks {
+                      contributionDays {
+                        date
+                        contributionCount
+                      }
+                    }
+                  }
+                }
+              }
+            }`;
+
+            const login = context.repo.owner;
+            const result = await github.graphql(query, { login });
+            const weeks = result.user.contributionsCollection.contributionCalendar.weeks;
+
+            // Flatten to daily series (last 90 days ending today)
+            const allDays = [];
+            for (const w of weeks) {
+              for (const d of w.contributionDays) {
+                allDays.push({ date: d.date, count: d.contributionCount });
+              }
+            }
+            const today = new Date();
+            today.setUTCHours(0,0,0,0);
+            const cutoff = new Date(today.getTime() - 89 * 86400000);
+            let days = allDays.filter(d => {
+              const dt = new Date(d.date + 'T00:00:00Z');
+              return dt >= cutoff && dt <= today;
+            });
+            if (days.length === 0) {
+              days = allDays.slice(-90);
+            }
+
+            const n = days.length;
+            const maxCount = Math.max(...days.map(d => d.count), 1);
+            const W = 900;
+            const H = 320;
+            const padL = 60;
+            const padR = 30;
+            const padT = 55;
+            const padB = 55;
+            const innerW = W - padL - padR;
+            const innerH = H - padT - padB;
+            const xFor = (i) => padL + (n === 1 ? innerW/2 : (i/(n-1))*innerW);
+            const yFor = (v) => padT + innerH - (v / maxCount) * innerH;
+
+            const yTicks = 4;
+            let grid = '';
+            for (let t = 0; t <= yTicks; t++) {
+              const val = Math.round((maxCount * t) / yTicks);
+              const y = yFor(val).toFixed(1);
+              grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#21262d" stroke-width="1"/>`;
+              grid += `<text x="${padL-10}" y="${(parseFloat(y)+4).toFixed(1)}" text-anchor="end" class="axis">${val}</text>`;
+            }
+
+            const xLabelEvery = Math.max(1, Math.floor(n / 6));
+            let xLabels = '';
+            for (let i = 0; i < n; i += xLabelEvery) {
+              const d = days[i].date.slice(5);
+              const x = xFor(i).toFixed(1);
+              xLabels += `<text x="${x}" y="${H-18}" text-anchor="middle" class="axis">${d}</text>`;
+              xLabels += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+innerH}" stroke="#161b22" stroke-width="1"/>`;
+            }
+            {
+              const i = n-1;
+              const d = days[i].date.slice(5);
+              const x = xFor(i).toFixed(1);
+              xLabels += `<text x="${x}" y="${H-18}" text-anchor="middle" class="axis">${d}</text>`;
+            }
+
+            let pts = [];
+            let dots = '';
+            for (let i = 0; i < n; i++) {
+              const x = xFor(i);
+              const y = yFor(days[i].count);
+              pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+              const r = days[i].count > 0 ? 3 : 2.2;
+              const opacity = days[i].count > 0 ? 1 : 0.4;
+              const fill = days[i].count > 0 ? '#39d353' : '#30363d';
+              dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" opacity="${opacity}"><title>${days[i].date}: ${days[i].count} contributions</title></circle>`;
+            }
+            const polyline = pts.join(' ');
+            const areaPoints = `${padL},${(padT+innerH).toFixed(1)} ${pts.join(' ')} ${(padL+innerW).toFixed(1)},${(padT+innerH).toFixed(1)}`;
+
+            const total = days.reduce((s,d)=>s+d.count,0);
+            const avg = (total/n).toFixed(2);
+            const maxDay = days.reduce((a,b)=> a.count>=b.count?a:b, days[0]);
+            const updated = new Date().toISOString().replace('T',' ').slice(0,16) + ' UTC';
+
+            const svg = `<?xml version="1.0" encoding="UTF-8"?>
+            <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Live contribution trend: contributions vs days">
+              <defs>
+                <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#39d353" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#39d353" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <style>
+                .bg { fill: #0d1117; }
+                .border { fill: none; stroke: #30363d; stroke-width: 1; }
+                .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #39d353; }
+                .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #8b949e; }
+                .axis { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; fill: #8b949e; }
+                .axis-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #8b949e; }
+                .stat { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #c9d1d9; }
+                .stat-val { fill: #39d353; font-weight: 700; }
+                .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10px; fill: #8b949e; }
+              </style>
+              <rect width="${W}" height="${H}" rx="12" class="bg"/>
+              <rect x="0.5" y="0.5" width="${W-1}" height="${H-1}" rx="12" class="border"/>
+
+              <text x="${padL}" y="28" class="title">Live Contribution Trend (Real GitHub API)</text>
+              <text x="${W-padR}" y="28" text-anchor="end" class="sub">last ${n} days · updated ${updated}</text>
+
+              <text x="${padL}" y="46" class="stat">Total: <tspan class="stat-val">${total}</tspan>  |  Avg/day: <tspan class="stat-val">${avg}</tspan>  |  Peak: <tspan class="stat-val">${maxDay.count}</tspan> (${maxDay.date})</text>
+
+              ${grid}
+              ${xLabels}
+
+              <polygon points="${areaPoints}" fill="url(#areaG)"/>
+              <polyline points="${polyline}" fill="none" stroke="#39d353" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.75"/>
+              <g filter="url(#glow)">${dots}</g>
+
+              <line x1="${W-padR-150}" y1="46" x2="${W-padR-125}" y2="46" stroke="#39d353" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <circle cx="${W-padR-137}" cy="46" r="2.5" fill="#39d353"/>
+              <text x="${W-padR-120}" y="49" class="legend">contributions / day</text>
+
+              <text x="${(padL + W-padR)/2}" y="${H-4}" text-anchor="middle" class="axis-label">Days (date) →</text>
+              <text transform="translate(14 ${(padT + innerH/2).toFixed(1)}) rotate(-90)" text-anchor="middle" class="axis-label">No. of contributions →</text>
+            </svg>`;
+
+            fs.mkdirSync('assets', { recursive: true });
+            fs.writeFileSync('assets/activity-trend.svg', svg.trim() + '\n', 'utf8');
+            console.log(`Generated activity-trend.svg with ${n} days, total=${total}`);
+      - name: Commit and push updated graph
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/activity-trend.svg
+          git diff --staged --quiet || git commit -m "chore: update activity trend graph [skip ci]"
+          git push
