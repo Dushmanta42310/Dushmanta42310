@@ -23,7 +23,7 @@
   </a>
 
   <a href="https://github.com/Dushmanta42310">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261208" width="100%" alt="Animated GitHub contribution activity heatmap" />
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261211" width="100%" alt="Animated GitHub contribution activity heatmap" />
   </a>
 
   <a href="https://dushmanta42310.github.io/portfolio/">
@@ -155,6 +155,7 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 [![X / Twitter](https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D36366Dushmanta)
 [![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/its___.shinchan)
 [![Portfolio](https://img.shields.io/badge/Portfolio-00FF66?style=flat-square&logo=aboutdotme&logoColor=black)](https://dushmanta42310.github.io/portfolio/#projects)
+
 
 
 

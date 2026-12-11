@@ -1,0 +1,131 @@
+﻿name: Update Contribution Heatmap
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  update-heatmap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate contribution heatmap SVG from GitHub API
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const query = `query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks {
+                      contributionDays { date contributionCount contributionLevel }
+                    }
+                  }
+                }
+              }
+            }`;
+            const login = context.repo.owner;
+            const result = await github.graphql(query, { login });
+            const cal = result.user.contributionsCollection.contributionCalendar;
+            const weeks = cal.weeks;
+            const total = cal.totalContributions;
+
+            const levelColor = { NONE:'#161b22', FIRST_QUARTILE:'#0e4429', SECOND_QUARTILE:'#006d32', THIRD_QUARTILE:'#26a641', FOURTH_QUARTILE:'#39d353' };
+            const W = 900, H = 240;
+            const cell = 11, gap = 3;
+            const left = 92, top = 72;
+            const cols = weeks.length;
+            const gridW = cols * (cell + gap) - gap;
+            const gridH = 7 * (cell + gap) - gap;
+
+            let rects = '';
+            for (let x = 0; x < weeks.length; x++) {
+              const days = weeks[x].contributionDays;
+              for (let y = 0; y < days.length; y++) {
+                const d = days[y];
+                const color = levelColor[d.contributionLevel] || '#161b22';
+                const rx = left + x * (cell + gap);
+                const ry = top + y * (cell + gap);
+                rects += `<rect x="${rx}" y="${ry}" width="${cell}" height="${cell}" rx="2" fill="${color}"><title>${d.date}: ${d.contributionCount} contribution${d.contributionCount===1?'':'s'}</title></rect>`;
+              }
+            }
+
+            // month labels
+            const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            let months = '';
+            let lastMonth = -1;
+            for (let x = 0; x < weeks.length; x++) {
+              const firstDay = weeks[x].contributionDays[0];
+              if (!firstDay) continue;
+              const dt = new Date(firstDay.date + 'T00:00:00Z');
+              const m = dt.getUTCMonth();
+              if (m !== lastMonth) {
+                const rx = left + x * (cell + gap);
+                months += `<text x="${rx}" y="${top - 10}" fill="#8b949e" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">${monthNames[m]}</text>`;
+                lastMonth = m;
+              }
+            }
+
+            const dayLabels = ['','Mon','','Wed','','Fri',''];
+            let dayLabelSvg = '';
+            for (let i=0;i<7;i++) {
+              if (!dayLabels[i]) continue;
+              const ry = top + i * (cell + gap) + 9;
+              dayLabelSvg += `<text x="${left - 10}" y="${ry}" text-anchor="end" fill="#8b949e" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">${dayLabels[i]}</text>`;
+            }
+
+            const updated = new Date().toISOString().replace('T',' ').slice(0,16) + ' UTC';
+            const svg = `<?xml version="1.0" encoding="UTF-8"?>
+            <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dushmanta's GitHub contribution activity heatmap">
+              <defs>
+                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <style>
+                .bg { fill: #0d1117; }
+                .border { fill: none; stroke: #30363d; stroke-width: 1; }
+                .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #39d353; }
+                .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #8b949e; }
+                .legend { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10px; fill: #8b949e; }
+              </style>
+              <rect width="${W}" height="${H}" rx="12" class="bg"/>
+              <rect x="0.5" y="0.5" width="${W-1}" height="${H-1}" rx="12" class="border"/>
+              <text x="${left}" y="30" class="title">Contribution Activity</text>
+              <text x="${W-44}" y="30" text-anchor="end" class="sub">${total} contributions in the last year · updated ${updated}</text>
+              ${months}
+              ${dayLabelSvg}
+              <g>${rects}</g>
+              <g class="legend">
+                <text x="${left}" y="${H-18}">Less</text>
+                <rect x="${left+32}" y="${H-28}" width="10" height="10" rx="2" fill="#161b22"/>
+                <rect x="${left+46}" y="${H-28}" width="10" height="10" rx="2" fill="#0e4429"/>
+                <rect x="${left+60}" y="${H-28}" width="10" height="10" rx="2" fill="#006d32"/>
+                <rect x="${left+74}" y="${H-28}" width="10" height="10" rx="2" fill="#26a641"/>
+                <rect x="${left+88}" y="${H-28}" width="10" height="10" rx="2" fill="#39d353"/>
+                <text x="${left+104}" y="${H-18}">More</text>
+                <text x="${W-44}" y="${H-18}" text-anchor="end" fill="#58a6ff">github.com/${login}</text>
+              </g>
+            </svg>`;
+            fs.mkdirSync('assets', { recursive: true });
+            fs.writeFileSync('assets/contribution-heatmap.svg', svg.trim() + '\n', 'utf8');
+            console.log('heatmap updated');
+      - name: Commit and push updated heatmap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/contribution-heatmap.svg
+          git diff --staged --quiet || git commit -m "chore: update contribution heatmap [skip ci]"
+          git push
