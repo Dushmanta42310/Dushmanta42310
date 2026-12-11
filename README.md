@@ -109,11 +109,11 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 <br/>
 
 <div align="center">
-  <a href="https://dushmanta42310.github.io/Dushmanta42310/" title="Open the interactive contribution graph">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261211" width="100%" alt="Dushmanta's contribution graph" />
+  <a href="https://dushmanta42310.github.io/Dushmanta42310/#trend" title="Open the interactive contribution trend graph">
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261211" width="100%" alt="Dushmanta's contribution trend graph - contributions vs days" />
   </a>
   <br/>
-  <sub><b>Dushmanta's contribution graph</b> · click to explore</sub>
+  <sub><b>Dushmanta's contribution graph</b> (dotted line) · contributions vs days · click to explore</sub>
 </div>
 
 ---
@@ -155,5 +155,6 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 [![X / Twitter](https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D36366Dushmanta)
 [![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/its___.shinchan)
 [![Portfolio](https://img.shields.io/badge/Portfolio-00FF66?style=flat-square&logo=aboutdotme&logoColor=black)](https://dushmanta42310.github.io/portfolio/#projects)
+
 
 
