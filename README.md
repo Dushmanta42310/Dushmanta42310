@@ -109,11 +109,11 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 <br/>
 
 <div align="center">
-  <a href="https://dushmanta42310.github.io/Dushmanta42310/#trend" title="Open the interactive contribution trend graph">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261211" width="100%" alt="Live contribution trend graph - contributions vs days" />
+  <a href="https://dushmanta42310.github.io/Dushmanta42310/" title="Open the interactive contribution graph">
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261211" width="100%" alt="Dushmanta's contribution graph" />
   </a>
   <br/>
-  <sub><b>Live contribution trend</b> (real GitHub API) Â· contributions vs days Â· click to explore</sub>
+  <sub><b>Dushmanta's contribution graph</b> · click to explore</sub>
 </div>
 
 ---
