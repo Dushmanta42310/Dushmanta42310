@@ -1432,6 +1432,7 @@
         y: block.y + block.height / 2 - size / 2,
         width: size,
         height: size,
+        vx: 0,
         vy: 0.5 + Math.random() * 0.4,
         hp: Math.max(1, block.level),
         maxHp: Math.max(1, block.level),
@@ -1547,6 +1548,9 @@
 
       for (let j = falling.length - 1; j >= 0; j--) {
         const fb = falling[j];
+        const dx = (player.x + player.width / 2) - (fb.x + fb.width / 2);
+        fb.vx = Math.max(-3.2, Math.min(3.2, fb.vx * 0.96 + dx * 0.012));
+        fb.x = Math.max(6, Math.min(canvas.width - fb.width - 6, fb.x + fb.vx));
         fb.y += fb.vy;
         fb.angle += fb.spin;
         if (fb.y > canvas.height) {
