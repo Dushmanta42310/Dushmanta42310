@@ -23,7 +23,7 @@
   </a>
 
   <a href="https://github.com/Dushmanta42310">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261214" width="100%" alt="Animated GitHub contribution activity heatmap" />
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261214154701" width="100%" alt="Animated GitHub contribution activity heatmap" />
   </a>
 
   <a href="https://dushmanta42310.github.io/portfolio/">
@@ -110,7 +110,7 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 
 <div align="center">
   <a href="https://dushmanta42310.github.io/Dushmanta42310/#trend" title="Open the interactive contribution trend graph">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261214" width="100%" alt="Dushmanta's contribution trend graph - contributions vs days" />
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/activity-trend.svg?v=20261214154645" width="100%" alt="Dushmanta's contribution trend graph - contributions vs days" />
   </a>
   <br/>
   <sub><b>Dushmanta's contribution graph</b> (dotted line) · contributions vs days · click to explore</sub>
