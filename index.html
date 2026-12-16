@@ -1571,15 +1571,33 @@
 
       for (let j = falling.length - 1; j >= 0; j--) {
         const fb = falling[j];
-        const dx = (player.x + player.width / 2) - (fb.x + fb.width / 2);
-        fb.vx = Math.max(-3.2, Math.min(3.2, fb.vx * 0.96 + dx * 0.012));
-        fb.x = Math.max(6, Math.min(canvas.width - fb.width - 6, fb.x + fb.vx));
-        fb.y += fb.vy;
-        fb.angle += fb.spin;
-        if (fb.y > canvas.height) {
-          falling.splice(j, 1);
-          nextFallAt = now + respawnDelay;
+        const pcx = player.x + player.width / 2;
+        const pcy = player.y + player.height / 2;
+        const fcx = fb.x + fb.width / 2;
+        const fcy = fb.y + fb.height / 2;
+        const dx = pcx - fcx;
+        const dy = pcy - fcy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const standoff = fb.width * 3;
+        if (dist > standoff) {
+          fb.vx += (dx / dist) * 0.06;
+          fb.vy += (dy / dist) * 0.06;
+        } else {
+          // hold position near rocket (standoff distance)
+          fb.vx *= 0.85;
+          fb.vy *= 0.85;
         }
+        fb.vx *= 0.985;
+        fb.vy *= 0.985;
+        const speed = Math.hypot(fb.vx, fb.vy);
+        const maxSpeed = 1.2;
+        if (speed > maxSpeed) {
+          fb.vx = (fb.vx / speed) * maxSpeed;
+          fb.vy = (fb.vy / speed) * maxSpeed;
+        }
+        fb.x = Math.max(6, Math.min(canvas.width - fb.width - 6, fb.x + fb.vx));
+        fb.y = Math.max(6, Math.min(canvas.height - fb.height - 6, fb.y + fb.vy));
+        fb.angle += fb.spin;
       }
 
       // Cycle: a live contribution cell blinks 3s, then that block falls slowly.
