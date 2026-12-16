@@ -64,17 +64,17 @@ dushmanta@linux-terminal:~$ systemctl status career.service
 
 ---
 
-### Interactive Contribution Graph & Space Shooter ðŸš€ðŸ“ŠðŸŽ®
+### Interactive Contribution Graph & Space Shooter
 
 <div align="center">
   <p><b>Explore Dushmanta's contribution heatmap, filter activity, and play the space shooter!</b></p>
   
   <a href="https://dushmanta42310.github.io/Dushmanta42310/">
-    <img src="https://img.shields.io/badge/%F0%9F%93%8A%20OPEN%20INTERACTIVE%20CONTRIBUTION%20GRAPH-38BDF8?style=for-the-badge&logoColor=black&color=38BDF8" height="45" alt="Open Interactive Contribution Graph" />
+    <img src="https://img.shields.io/badge/OPEN%20INTERACTIVE%20CONTRIBUTION%20GRAPH-38BDF8?style=for-the-badge&logoColor=black&color=38BDF8" height="45" alt="Open Interactive Contribution Graph" />
   </a>
 
   <a href="https://dushmanta42310.github.io/Dushmanta42310/#game">
-    <img src="https://img.shields.io/badge/%F0%9F%9A%80%20PLAY%20CONTRIBUTION%20SPACE%20SHOOTER-00FF66?style=for-the-badge&logoColor=black&color=00FF66" height="45" alt="Play Game Live" />
+    <img src="https://img.shields.io/badge/PLAY%20CONTRIBUTION%20SPACE%20SHOOTER-00FF66?style=for-the-badge&logoColor=black&color=00FF66" height="45" alt="Play Game Live" />
   </a>
 
   <br/><br/>
@@ -84,7 +84,7 @@ dushmanta@linux-terminal:~$ systemctl status career.service
     <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/space-shooter.svg?v=20261209" width="100%" alt="Contribution Space Shooter - click to play the interactive version" />
   </a>
   <br/>
-  <sub>â–¶ <b>Click the shooter to play it live</b> â€” <code>W A S D</code> move Â· <code>SPACE</code> shoot Â· green boxes = your real contribution days up to today</sub>
+  <sub><b>Click the shooter to play it live</b> - <code>W A S D</code> move - <code>SPACE</code> shoot - green boxes = your real contribution days up to today</sub>
 </div>
 
 ---

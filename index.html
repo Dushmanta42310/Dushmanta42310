@@ -1290,8 +1290,8 @@
     const bullets = [];
     const bulletSpeed = 8;
     const enemyBullets = [];
-    const enemyBulletSpeed = 2.4;
-    const enemyShotCooldown = 900;
+    const enemyBulletSpeed = 3.2;
+    const enemyShotCooldown = 800;
     const blocks = [];
     let lastShot = 0;
     const shotCooldown = 140;
@@ -1468,7 +1468,7 @@
         angle: 0,
         spin: (Math.random() - 0.5) * 0.02,
         date: block.date,
-        lastShot: now
+        lastShot: now - enemyShotCooldown
       });
     }
 
