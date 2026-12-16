@@ -1240,11 +1240,21 @@
     function syncBlocksWithCalendar() {
       if (!Array.isArray(blocks) || !blocks.length) return;
       const byDate = new Map(calendar.map(d => [dateKey(d.date), d]));
-      blocks.forEach(b => { const d = byDate.get(b.date); if (d) b.count = d.count; });
+      blocks.forEach(b => {
+        const d = byDate.get(b.date);
+        if (!d) return;
+        b.count = d.count;
+        // only refresh untouched blocks so we don't break an active game
+        if (b.active && b.hp === b.maxHp && !b.blinking) {
+          const level = levelFor(d.count);
+          b.level = level;
+          b.maxHp = Math.max(1, level);
+          b.hp = b.maxHp;
+          b.active = !d.future && d.count > 0;
+        }
+      });
+      if (!blocks.some(b => b.active) && !falling.length && !blinkingBlock) buildBlocks();
     }
-
-    loadData();
-    setInterval(() => loadData({ silent: true }), 30000);
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -1291,8 +1301,9 @@
       const gap = 3;
       const pitch = size + gap;
       const maxCols = Math.floor((canvas.width - 10) / pitch);
-      const days = calendar.slice(-maxCols * 7);
-      const cols = Math.ceil(days.length / 7);
+      const source = (calendar && calendar.length) ? calendar : buildCalendar();
+      const days = source.slice(-maxCols * 7);
+      const cols = Math.max(1, Math.ceil(days.length / 7));
       const offsetX = Math.max(6, (canvas.width - cols * pitch + gap) / 2);
       const offsetY = 66;
 
@@ -1314,6 +1325,13 @@
           date: dateKey(day.date)
         });
       });
+
+      // Ensure the game is playable even when no contribution data is loaded.
+      if (!blocks.some(b => b.active)) {
+        blocks.forEach((b, i) => {
+          if (i % 5 === 0) { b.active = true; b.level = (i % 4) + 1; b.hp = b.level; b.maxHp = b.level; b.count = b.level; }
+        });
+      }
 
       const activeCount = blocks.reduce((total, block) => total + (block.active ? 1 : 0), 0);
       const liveEl = document.getElementById('liveDays');
@@ -1348,6 +1366,7 @@
     }
 
     function shoot() {
+      if (gameOver) return;
       bullets.push({ x: player.x + player.width / 2 - 2.5, y: player.y, width: 5, height: 12 });
     }
 
@@ -1381,6 +1400,10 @@
 
     window.addEventListener('keyup', event => {
       keys.delete(event.key.toLowerCase());
+    });
+
+    window.addEventListener('blur', () => {
+      keys.clear();
     });
 
     canvas.addEventListener('pointermove', event => {
@@ -1600,6 +1623,10 @@
       const blink = frameTime < invulnUntil && Math.floor(frameTime / 120) % 2 === 0;
       ctx.globalAlpha = blink ? 0.3 : 1;
 
+      // thruster glow
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(player.x + player.width / 2 - 6, player.y + player.height - 4, 12, 6);
+
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
       ctx.moveTo(player.x + player.width / 2, player.y);
@@ -1608,14 +1635,40 @@
       ctx.closePath();
       ctx.fill();
 
+      ctx.fillStyle = '#e6edf3';
+      ctx.fillRect(player.x + player.width / 2 - 2, player.y + 10, 4, 8);
+
       ctx.fillStyle = '#ffbd2e';
       ctx.fillRect(player.x + player.width / 2 - 3, player.y + player.height, 6, 8);
 
       ctx.globalAlpha = 1;
     }
 
+    const stars = Array.from({ length: 60 }, (_, i) => ({
+      x: (i * 37) % 850,
+      y: (i * 53) % 420,
+      r: (i % 3) + 0.6,
+      s: 0.2 + (i % 5) * 0.08
+    }));
+
+    function drawBackground() {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, '#0a0f16');
+      g.addColorStop(1, '#0d1117');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(230,237,243,0.6)';
+      for (const st of stars) {
+        const y = (st.y + (frameTime * 0.02 * st.s)) % canvas.height;
+        ctx.beginPath();
+        ctx.arc(st.x, y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     function drawGame() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground();
       ctx.strokeStyle = '#21262d';
       ctx.strokeRect(0, 0, canvas.width, canvas.height);
 
@@ -1710,6 +1763,8 @@
       requestAnimationFrame(gameLoop);
     }
 
+    loadData();
+    setInterval(() => loadData({ silent: true }), 30000);
     requestAnimationFrame(gameLoop);
 
     if (location.hash === '#game' || new URLSearchParams(location.search).get('view') === 'game') {
