@@ -1289,6 +1289,9 @@
     const keys = new Set();
     const bullets = [];
     const bulletSpeed = 8;
+    const enemyBullets = [];
+    const enemyBulletSpeed = 2.4;
+    const enemyShotCooldown = 900;
     const blocks = [];
     let lastShot = 0;
     const shotCooldown = 140;
@@ -1379,6 +1382,7 @@
       hearts = maxHearts;
       invulnUntil = 0;
       bullets.length = 0;
+      enemyBullets.length = 0;
       particles.length = 0;
       falling.length = 0;
       blinkingBlock = null;
@@ -1463,7 +1467,8 @@
         active: true,
         angle: 0,
         spin: (Math.random() - 0.5) * 0.02,
-        date: block.date
+        date: block.date,
+        lastShot: now
       });
     }
 
@@ -1578,19 +1583,22 @@
         const dx = pcx - fcx;
         const dy = pcy - fcy;
         const dist = Math.hypot(dx, dy) || 1;
-        const standoff = fb.width * 3;
-        if (dist > standoff) {
-          fb.vx += (dx / dist) * 0.06;
-          fb.vy += (dy / dist) * 0.06;
+        const standoff = fb.width * 15;
+        if (dist > standoff + 6) {
+          fb.vx += (dx / dist) * 0.05;
+          fb.vy += (dy / dist) * 0.05;
+        } else if (dist < standoff - 6) {
+          fb.vx -= (dx / dist) * 0.04;
+          fb.vy -= (dy / dist) * 0.04;
         } else {
           // hold position near rocket (standoff distance)
-          fb.vx *= 0.85;
-          fb.vy *= 0.85;
+          fb.vx *= 0.9;
+          fb.vy *= 0.9;
         }
         fb.vx *= 0.985;
         fb.vy *= 0.985;
         const speed = Math.hypot(fb.vx, fb.vy);
-        const maxSpeed = 1.2;
+        const maxSpeed = 1.1;
         if (speed > maxSpeed) {
           fb.vx = (fb.vx / speed) * maxSpeed;
           fb.vy = (fb.vy / speed) * maxSpeed;
@@ -1598,6 +1606,37 @@
         fb.x = Math.max(6, Math.min(canvas.width - fb.width - 6, fb.x + fb.vx));
         fb.y = Math.max(6, Math.min(canvas.height - fb.height - 6, fb.y + fb.vy));
         fb.angle += fb.spin;
+
+        if (!fb.lastShot) fb.lastShot = now;
+        if (now - fb.lastShot > enemyShotCooldown) {
+          fb.lastShot = now;
+          enemyBullets.push({
+            x: fcx - 3,
+            y: fcy - 3,
+            width: 6,
+            height: 6,
+            vx: (dx / dist) * enemyBulletSpeed,
+            vy: (dy / dist) * enemyBulletSpeed
+          });
+        }
+      }
+
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const eb = enemyBullets[i];
+        eb.x += eb.vx;
+        eb.y += eb.vy;
+        if (eb.x < -20 || eb.x > canvas.width + 20 || eb.y < -20 || eb.y > canvas.height + 20) {
+          enemyBullets.splice(i, 1);
+          continue;
+        }
+        if (now >= invulnUntil && rectsOverlap(player, eb)) {
+          enemyBullets.splice(i, 1);
+          hearts -= 1;
+          invulnUntil = now + 1300;
+          spawnBurst(player.x + player.width / 2, player.y + player.height / 2, '#ff6b81', 18, 2.4);
+          updateHeartsDisplay();
+          if (hearts <= 0) gameOver = true;
+        }
       }
 
       // Cycle: a live contribution cell blinks 3s, then that block falls slowly.
@@ -1736,6 +1775,13 @@
       ctx.fillStyle = '#00ff66';
       bullets.forEach(bullet => {
         ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+      });
+
+      ctx.fillStyle = '#7CFC00';
+      enemyBullets.forEach(eb => {
+        ctx.beginPath();
+        ctx.arc(eb.x + eb.width / 2, eb.y + eb.height / 2, 3, 0, Math.PI * 2);
+        ctx.fill();
       });
 
       particles.forEach(p => {
