@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -653,7 +653,7 @@
         <div class="line-wrap">
           <svg id="lineChart" viewBox="0 0 1000 320" role="img" aria-label="Daily contribution trend: commits vs days"></svg>
         </div>
-        <p class="line-note" id="lineNote">Dotted line = contributions per day (real GitHub API) · hover/click a dot to see commits for that day · X: days · Y: contributions</p>
+        <p class="line-note" id="lineNote">Dotted line = contributions per day (real GitHub API) � hover/click a dot to see commits for that day � X: days � Y: contributions</p>
       </div>
     </section>
 
@@ -1034,7 +1034,7 @@
       const week = calendar.slice(weekStart, weekStart + 7);
       const weekTotal = week.reduce((sum, item) => sum + item.count, 0);
       document.getElementById('detailTitle').textContent = formatDate(day.date);
-      document.getElementById('detailText').innerHTML = `<strong>${day.count} contributions</strong> Â· ${colorNames[levelFor(day.count)]} Â· ${weekTotal} in this week`;
+      document.getElementById('detailText').innerHTML = `<strong>${day.count} contributions</strong> · ${colorNames[levelFor(day.count)]} · ${weekTotal} in this week`;
     }
 
     function selectDay(key) {
@@ -1086,7 +1086,7 @@
     daysRow.addEventListener('mousemove', event => {
       const cell = event.target.closest('.cell');
       if (!cell || cell.classList.contains('future')) return;
-      showTooltip(`<b>${cell.dataset.count}</b> contributions Â· ${cell.dataset.date}`, event, cell);
+      showTooltip(`<b>${cell.dataset.count}</b> contributions · ${cell.dataset.date}`, event, cell);
     });
 
     daysRow.addEventListener('mouseleave', hideTooltip);
@@ -1094,7 +1094,7 @@
     daysRow.addEventListener('focusin', event => {
       const cell = event.target.closest('.cell');
       if (!cell || cell.classList.contains('future')) return;
-      showTooltip(`<b>${cell.dataset.count}</b> contributions Â· ${cell.dataset.date}`, null, cell);
+      showTooltip(`<b>${cell.dataset.count}</b> contributions · ${cell.dataset.date}`, null, cell);
     });
 
     daysRow.addEventListener('focusout', hideTooltip);
@@ -1291,7 +1291,7 @@
     const bulletSpeed = 8;
     const enemyBullets = [];
     const enemyBulletSpeed = 3.6;
-    const enemyShotCooldown = 1100;
+    const enemyShotCooldown = 1400;
     const blocks = [];
     let lastShot = 0;
     const shotCooldown = 140;
