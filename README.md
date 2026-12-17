@@ -23,7 +23,7 @@
   </a>
 
   <a href="https://github.com/Dushmanta42310">
-    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261217181505" width="100%" alt="Animated GitHub contribution activity heatmap" />
+    <img src="https://raw.githubusercontent.com/Dushmanta42310/Dushmanta42310/main/assets/contribution-heatmap.svg?v=20261217224140" width="100%" alt="Animated GitHub contribution activity heatmap" />
   </a>
 
   <a href="https://dushmanta42310.github.io/portfolio/">
