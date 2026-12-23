@@ -28,7 +28,7 @@
   <rect x="0.5" y="0.5" width="899" height="319" rx="12" class="border"/>
 
   <text x="60" y="28" class="title">Live Contribution Trend (Real GitHub API)</text>
-  <text x="870" y="28" text-anchor="end" class="sub">last 90 days · updated 2026-12-23 02:50 UTC</text>
+  <text x="870" y="28" text-anchor="end" class="sub">last 90 days · updated 2026-12-23 10:46 UTC</text>
 
   <text x="60" y="46" class="stat">Total: <tspan class="stat-val">165</tspan>  |  Avg/day: <tspan class="stat-val">1.83</tspan>  |  Peak: <tspan class="stat-val">39</tspan> (2026-12-21)</text>
 
