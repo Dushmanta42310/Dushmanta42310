@@ -1295,6 +1295,12 @@ const enemyShotCooldown = 10000;
 let lives = 3;
 let lastShot = 0;
 const shotCooldown = 100;
+    const stars = Array.from({ length: 60 }, (_, i) => ({
+      x: (i * 37) % 850,
+      y: (i * 53) % 420,
+      r: (i % 3) + 0.6,
+      s: 0.2 + (i % 5) * 0.08
+    }));
     const colors = ['#0e4429', '#006d32', '#26a641', '#39d353'];
     const emptyColor = '#161b22';
 
@@ -1700,13 +1706,6 @@ const shotCooldown = 100;
 
       ctx.globalAlpha = 1;
     }
-
-    const stars = Array.from({ length: 60 }, (_, i) => ({
-      x: (i * 37) % 850,
-      y: (i * 53) % 420,
-      r: (i % 3) + 0.6,
-      s: 0.2 + (i % 5) * 0.08
-    }));
 
     function drawBackground() {
       const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
