@@ -1295,12 +1295,17 @@ const enemyShotCooldown = 10000;
 let lives = 3;
 let lastShot = 0;
 const shotCooldown = 100;
-    const stars = Array.from({ length: 60 }, (_, i) => ({
-      x: (i * 37) % 850,
-      y: (i * 53) % 420,
-      r: (i % 3) + 0.6,
-      s: 0.2 + (i % 5) * 0.08
-    }));
+    function getStars() {
+      if (!getStars._s) {
+        getStars._s = Array.from({ length: 60 }, (_, i) => ({
+          x: (i * 37) % 850,
+          y: (i * 53) % 420,
+          r: (i % 3) + 0.6,
+          s: 0.2 + (i % 5) * 0.08
+        }));
+      }
+      return getStars._s;
+    }
     const colors = ['#0e4429', '#006d32', '#26a641', '#39d353'];
     const emptyColor = '#161b22';
 
@@ -1714,7 +1719,7 @@ const shotCooldown = 100;
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = 'rgba(230,237,243,0.6)';
-      for (const st of stars) {
+      for (const st of getStars()) {
         const y = (st.y + (frameTime * 0.02 * st.s)) % canvas.height;
         ctx.beginPath();
         ctx.arc(st.x, y, st.r, 0, Math.PI * 2);
