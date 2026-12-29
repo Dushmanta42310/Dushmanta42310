@@ -1271,6 +1271,7 @@
     let frameTime = 0;
     const particles = [];
     const falling = [];
+    const blocks = [];
     let blinkingBlock = null;
     let blinkUntil = 0;
     let nextFallAt = 0;
@@ -1288,13 +1289,13 @@
 
     const keys = new Set();
     const bullets = [];
-const bulletSpeed = 8;
-const bulletSize = 5;
-const enemyBulletSpeed = 3.6;
-const enemyShotCooldown = 10000;
-let lives = 3;
-let lastShot = 0;
-const shotCooldown = 100;
+    const enemyBullets = [];
+    const bulletSpeed = 8;
+    const bulletSize = 5;
+    const enemyBulletSpeed = 3.6;
+    const enemyShotCooldown = 10000;
+    let lastShot = 0;
+    const shotCooldown = 100;
     function getStars() {
       if (!getStars._s) {
         getStars._s = Array.from({ length: 60 }, (_, i) => ({
