@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -1275,7 +1275,7 @@
     let blinkingBlock = null;
     let blinkUntil = 0;
     let nextFallAt = 0;
-    const blinkDuration = 3000;
+    const blinkDuration = 2200;
     const respawnDelay = 1800;
     updateHeartsDisplay();
 
@@ -1292,8 +1292,8 @@
     const enemyBullets = [];
     const bulletSpeed = 8;
     const bulletSize = 5;
-    const enemyBulletSpeed = 3.6;
-    const enemyShotCooldown = 10000;
+    const enemyBulletSpeed = 4.8;
+    const enemyShotCooldown = 7000;
     let lastShot = 0;
     const shotCooldown = 100;
     function getStars() {
@@ -1472,7 +1472,7 @@
         width: size,
         height: size,
         vx: 0,
-        vy: 0.5 + Math.random() * 0.4,
+        vy: 0.95 + Math.random() * 0.55,
         hp: Math.max(1, block.level),
         maxHp: Math.max(1, block.level),
         level: block.level,
@@ -1595,13 +1595,13 @@
         const dx = pcx - fcx;
         const dy = pcy - fcy;
         const dist = Math.hypot(dx, dy) || 1;
-        const standoff = fb.width * 15;
+        const standoff = fb.width * 12;
         if (dist > standoff + 6) {
-          fb.vx += (dx / dist) * 0.05;
-          fb.vy += (dy / dist) * 0.05;
+          fb.vx += (dx / dist) * 0.085;
+          fb.vy += (dy / dist) * 0.085;
         } else if (dist < standoff - 6) {
-          fb.vx -= (dx / dist) * 0.04;
-          fb.vy -= (dy / dist) * 0.04;
+          fb.vx -= (dx / dist) * 0.06;
+          fb.vy -= (dy / dist) * 0.06;
         } else {
           // hold position near rocket (standoff distance)
           fb.vx *= 0.9;
@@ -1610,7 +1610,7 @@
         fb.vx *= 0.985;
         fb.vy *= 0.985;
         const speed = Math.hypot(fb.vx, fb.vy);
-        const maxSpeed = 1.1;
+        const maxSpeed = 1.8;
         if (speed > maxSpeed) {
           fb.vx = (fb.vx / speed) * maxSpeed;
           fb.vy = (fb.vy / speed) * maxSpeed;
