@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falling Green Blocks</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #050a05;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hint {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(120, 255, 140, 0.35);
+    font: 13px/1.4 "Segoe UI", sans-serif;
+    letter-spacing: 0.08em;
+    user-select: none;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hint">click to pause / resume</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let w, h, dpr, blocks, running = true, last = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function makeBlock(randomY) {
+    const size = rand(10, 42);
+    return {
+      x: rand(-size, w + size),
+      y: randomY ? rand(-h, h) : -size - rand(0, h * 0.3),
+      size,
+      speed: rand(18, 70) * (size / 26),
+      alpha: rand(0.12, 0.55),
+      hue: rand(120, 150),
+      light: rand(45, 68),
+      rot: rand(0, Math.PI * 2),
+      rotSpeed: rand(-0.25, 0.25),
+      sway: rand(0, Math.PI * 2),
+      swayAmp: rand(4, 22),
+      swaySpeed: rand(0.2, 0.7),
+      glow: rand(6, 18)
+    };
+  }
+
+  function init() {
+    resize();
+    const count = Math.max(60, Math.floor((w * h) / 14000));
+    blocks = Array.from({ length: count }, () => makeBlock(true));
+  }
+
+  function drawBackground() {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#040804');
+    g.addColorStop(1, '#071207');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // soft vignette
+    const v = ctx.createRadialGradient(w * 0.5, h * 0.4, h * 0.1, w * 0.5, h * 0.5, h * 0.9);
+    v.addColorStop(0, 'rgba(40, 120, 60, 0.06)');
+    v.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function drawBlock(b) {
+    ctx.save();
+    ctx.translate(b.x + Math.sin(b.sway) * b.swayAmp, b.y);
+    ctx.rotate(b.rot);
+    const color = `hsla(${b.hue}, 70%, ${b.light}%, ${b.alpha})`;
+    const glowColor = `hsla(${b.hue}, 80%, ${b.light + 10}%, ${b.alpha * 0.9})`;
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = b.glow;
+    ctx.fillStyle = color;
+    const r = Math.max(2, b.size * 0.12);
+    roundRect(ctx, -b.size / 2, -b.size / 2, b.size, b.size, r);
+    ctx.fill();
+
+    // inner highlight
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = `hsla(${b.hue}, 80%, ${Math.min(90, b.light + 25)}%, ${b.alpha * 0.25})`;
+    roundRect(ctx, -b.size / 2 + 2, -b.size / 2 + 2, b.size - 4, Math.max(2, b.size * 0.35), r * 0.7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function step(ts) {
+    if (!running) { last = ts; requestAnimationFrame(step); return; }
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0.016);
+    last = ts;
+
+    ctx.clearRect(0, 0, w, h);
+    drawBackground();
+
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      b.y += b.speed * dt;
+      b.rot += b.rotSpeed * dt;
+      b.sway += b.swaySpeed * dt;
+      if (b.y - b.size > h + 20) {
+        blocks[i] = makeBlock(false);
+        blocks[i].x = rand(-blocks[i].size, w + blocks[i].size);
+      }
+      drawBlock(b);
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  window.addEventListener('resize', () => {
+    const oldW = w, oldH = h;
+    resize();
+    // keep blocks within new bounds proportionally
+    for (const b of blocks) {
+      b.x = (b.x / (oldW || w)) * w;
+      b.y = (b.y / (oldH || h)) * h;
+    }
+  });
+
+  window.addEventListener('pointerdown', () => { running = !running; });
+
+  init();
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
